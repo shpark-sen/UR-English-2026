@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Space Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Jua&family=Nunito:wght@800;900&display=swap">
+<style>
+/* Layout: a fixed 1600×900 game stage scaled to fit any screen (projector first). Screens: title → rules → board ↔ sentence check → mission → next player.
+   Look: deep-space navy, pixel planets drawn on canvas, 8-bit display face for labels, rounded Korean face for instructions. Single committed dark look. */
+:root{
+  --space:#0b1033; --space2:#141a4a; --ink:#f4f6ff; --muted:#a9b2e0; --line:#2c3577;
+  --a:#ff5d73; --a-soft:#ff5d7333; --b:#36c5ff; --b-soft:#36c5ff33;
+  --gold:#ffcf3f; --good:#5ee08a; --bad:#ff6b5e; --panel:#151c52ee;
+  --pix:"Press Start 2P","Courier New",monospace;
+  --ko:"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --en:"Nunito","Segoe UI",system-ui,sans-serif;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:#05081f;color:var(--ink);font-family:var(--ko);overflow:hidden;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+
+#fit{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;width:1600px;height:900px;transform-origin:center center;overflow:hidden;border-radius:6px;
+  background:radial-gradient(900px 520px at 75% 20%,#2a2f8f55,transparent 70%),radial-gradient(700px 480px at 10% 90%,#5b1f7a44,transparent 70%),var(--space)}
+#stars{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.screen{position:absolute;inset:0}
+
+/* shared */
+.pix{font-family:var(--pix);letter-spacing:.02em}
+.btn{font-family:var(--ko);font-size:30px;border:0;border-radius:14px;padding:14px 30px;background:var(--gold);color:#2a1d00;box-shadow:0 6px 0 #b98d00;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b98d00}
+.btn.ghost{background:#ffffff14;color:var(--ink);box-shadow:0 6px 0 #00000055;border:2px solid var(--line)}
+.btn.a{background:var(--a);color:#fff;box-shadow:0 6px 0 #a3273a}
+.btn.b{background:var(--b);color:#06233a;box-shadow:0 6px 0 #1b7aa3}
+.btn.good{background:var(--good);color:#06301a;box-shadow:0 6px 0 #2d8f52}
+.btn.small{font-size:20px;padding:8px 16px;border-radius:10px}
+.panel{background:var(--panel);border:4px solid var(--line);border-radius:22px;box-shadow:0 0 0 4px #00000055,0 20px 60px #00000088}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
+
+/* title */
+.title h1{margin:0;font-family:var(--pix);font-size:92px;line-height:1.25;color:var(--good);text-shadow:6px 6px 0 #0c5c2c,0 0 30px #5ee08a55}
+.title p{margin:0;font-size:30px;color:var(--muted)}
+
+/* rules */
+.rules{width:1240px;padding:40px 54px;text-align:left}
+.rules h2{margin:0 0 18px;font-family:var(--pix);font-size:40px;color:var(--gold)}
+.rules ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.rules li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start}
+.rules li .n{font-family:var(--pix);font-size:22px;color:var(--space);background:var(--gold);border-radius:10px;height:46px;display:grid;place-items:center}
+.rules li .en{font-family:var(--en);font-weight:900;font-size:30px}
+.rules li .ko{font-size:22px;color:var(--muted)}
+.rules .say{font-family:var(--en);font-weight:900;color:var(--good)}
+.rules .remember{margin-top:20px;font-size:26px;background:#ffcf3f22;border:2px dashed var(--gold);border-radius:14px;padding:12px 18px}
+
+/* top bar */
+.top{position:absolute;left:0;right:0;top:0;height:96px;display:grid;grid-template-columns:330px 1fr 330px;align-items:center;gap:16px;padding:0 22px}
+.team{height:76px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border:4px solid}
+.team.B{background:var(--b-soft);border-color:var(--b)}
+.team.A{background:var(--a-soft);border-color:var(--a);flex-direction:row-reverse}
+.team .nm{font-family:var(--pix);font-size:22px}
+.team.B .nm{color:var(--b)}.team.A .nm{color:var(--a)}
+.team .sc{font-family:var(--pix);font-size:42px;min-width:2.2em;text-align:center}
+.team .adj{display:flex;flex-direction:column;gap:4px}
+.team .adj button{width:34px;height:28px;border-radius:8px;border:2px solid #ffffff33;background:#ffffff14;font-family:var(--pix);font-size:14px;padding:0}
+.team.turn{box-shadow:0 0 0 4px var(--gold),0 0 26px var(--gold)}
+.team.pop .sc{animation:pop .5s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+.mid{display:flex;align-items:center;justify-content:center;gap:14px;font-size:26px;text-align:center}
+.mid .q{font-family:var(--en);font-weight:900;color:var(--good)}
+
+/* board */
+.phr{position:absolute;left:22px;width:230px;height:118px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;
+  font-family:var(--en);font-weight:900;font-size:24px;line-height:1.15;color:#2b1546;background:#e9c6ff;border-radius:14px;box-shadow:0 5px 0 #9a6cc0}
+.job{position:absolute;top:110px;height:58px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:var(--en);font-weight:900;font-size:24px;color:#2b1546;background:#c9e6ff;border-radius:12px;box-shadow:0 5px 0 #6c9cc0}
+.corner{position:absolute;left:22px;top:110px;width:230px;height:58px;display:flex;align-items:center;justify-content:center;font-family:var(--en);font-weight:800;font-size:19px;line-height:1.35;color:var(--muted);text-align:right}
+.planet{position:absolute;width:118px;height:118px;border:0;background:none;padding:0;transition:transform .15s}
+.planet canvas{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 0 10px #ffffff22)}
+.planet:hover{transform:scale(1.12)}
+.planet.used{pointer-events:none}
+.planet.used canvas{opacity:0}
+.planet .mark{position:absolute;inset:18px;border-radius:50%;border:3px dashed #ffffff22;display:grid;place-items:center;font-family:var(--pix);font-size:16px;color:#ffffff55}
+.planet:not(.used) .mark{display:none}
+.planet.lock{cursor:not-allowed}
+.planet.lock:hover{transform:none}
+.hintbar{position:absolute;left:270px;right:22px;bottom:12px;text-align:center;font-size:22px;color:var(--muted)}
+
+/* modal-ish screens over the board */
+.overlay{position:absolute;inset:0;background:#05081fcc;display:flex;align-items:center;justify-content:center}
+.card{width:1180px;max-height:820px;padding:40px 50px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;position:relative}
+.card h2{margin:0;font-family:var(--pix);font-size:42px;line-height:1.35;color:var(--gold)}
+.card h3{margin:0;font-family:var(--en);font-weight:900;font-size:46px;line-height:1.2}
+.card .ko{font-size:26px;color:var(--muted)}
+.card .row{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.say{font-family:var(--en);font-weight:900;font-size:52px;line-height:1.35}
+.say b{color:var(--gold);font-weight:900}
+.say i{font-style:normal;color:var(--good)}
+.big-emoji{font-family:var(--emoji);font-size:150px;line-height:1}
+.pts{font-family:var(--pix);font-size:58px}
+.pts.good{color:var(--good)}.pts.bad{color:var(--bad)}.pts.zero{color:var(--muted)}
+.coins{display:flex;gap:18px;justify-content:center}
+.coin{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffcf3f 40%,#e08a00 75%);box-shadow:inset -6px -6px 0 #b86b00,0 0 0 5px #7a4700;display:grid;place-items:center;
+  font-family:var(--pix);font-size:22px;color:#7a4700;animation:coin .45s backwards}
+@keyframes coin{0%{transform:translateY(-80px) scale(.4);opacity:0}70%{transform:translateY(8px) scale(1.08);opacity:1}100%{transform:none}}
+.who{position:absolute;top:18px;left:22px;font-family:var(--pix);font-size:18px;padding:8px 12px;border-radius:10px}
+.who.A{background:var(--a);color:#fff}.who.B{background:var(--b);color:#06233a}
+.summary{font-size:28px;display:flex;gap:30px;justify-content:center;align-items:center}
+.summary .t{font-family:var(--pix);font-size:22px}
+.summary .t.A{color:var(--a)}.summary .t.B{color:var(--b)}
+
+/* pickers */
+.picks{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.pick{width:220px;height:220px;border-radius:24px;border:4px solid var(--line);background:#ffffff10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:transform .12s}
+.pick:hover:not(:disabled){transform:translateY(-6px) rotate(-2deg);border-color:var(--gold)}
+.pick .e{font-family:var(--emoji);font-size:110px;line-height:1}
+.pick .v{font-family:var(--pix);font-size:22px;line-height:1.4}
+.pick.open{background:#ffcf3f22;border-color:var(--gold)}
+.pick.dim{opacity:.45}
+.pick:disabled{cursor:default}
+.bub{display:grid;grid-template-columns:60px repeat(4,120px);grid-template-rows:50px repeat(4,120px);gap:12px;align-items:center;justify-items:center}
+.bub .lab{font-family:var(--pix);font-size:24px;color:var(--muted)}
+.bub button{width:110px;height:110px;border-radius:50%;border:0;font-family:var(--pix);font-size:24px;color:#fff;
+  background:radial-gradient(circle at 32% 28%,#ffffffcc 0 10%,transparent 11%),radial-gradient(circle at 50% 55%,var(--c1),var(--c2));box-shadow:inset -8px -8px 0 #00000033;transition:transform .12s}
+.bub button:hover:not(:disabled){transform:scale(1.1)}
+.bub button.open{background:#ffffff18;box-shadow:none;border:4px solid var(--gold)}
+.bub button:disabled{cursor:default}
+.wheelwrap{position:relative;width:520px;height:520px}
+.wheelwrap canvas{width:100%;height:100%}
+.wheelwrap .ptr{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:24px solid transparent;border-right:24px solid transparent;border-top:44px solid var(--gold);filter:drop-shadow(0 4px 0 #00000088)}
+.wheelwrap .spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;border:6px solid #fff;background:var(--space);font-family:var(--pix);font-size:22px;color:#fff}
+.wheelwrap .spin:disabled{opacity:.7;cursor:default}
+.split{display:grid;grid-template-columns:520px 1fr;gap:40px;align-items:center;text-align:left;width:100%}
+.split .side{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+
+.corner-btns{position:absolute;right:18px;bottom:14px;display:flex;gap:10px}
+.iconbtn{font-family:var(--ko);font-size:18px;border:2px solid var(--line);background:#ffffff12;border-radius:12px;padding:8px 14px}
+@media (prefers-reduced-motion: reduce){.coin,.team.pop .sc{animation:none}.planet,.pick,.bub button{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="fit"><div id="stage">
+  <canvas id="stars" width="400" height="225" aria-hidden="true"></canvas>
+
+  <!-- title -->
+  <section class="screen" id="scTitle">
+    <div class="center title">
+      <h1>SPACE<br>ADVENTURE</h1>
+      <p>Lesson 11 · What do you want to be?</p>
+      <div class="row" style="display:flex;gap:20px">
+        <button class="btn" id="goRules">▶ START</button>
+        <button class="btn ghost" id="goResume" hidden>이어 하기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- rules -->
+  <section class="screen" id="scRules" hidden>
+    <div class="center">
+      <div class="panel rules">
+        <h2>HOW TO PLAY</h2>
+        <ol>
+          <li><span class="n">1</span><div><div class="en">It's a team game.</div><div class="ko">팀 게임이에요. 가운데를 반으로 나눠 오른쪽이 Team A, 왼쪽이 Team B예요.</div></div></li>
+          <li><span class="n">2</span><div><div class="en">One student from each team stands up and plays R-P-S.</div><div class="ko">팀에서 순서대로 한 명씩 일어나 상대 팀과 가위바위보를 해요.</div></div></li>
+          <li><span class="n">3</span><div><div class="en">The loser asks <span class="say">“What do you want to be?”</span></div><div class="ko">진 사람이 질문해요.</div></div></li>
+          <li><span class="n">4</span><div><div class="en">The winner chooses a planet and says <span class="say">“I want to be a ___. I want to ___.”</span></div><div class="ko">이긴 사람은 행성을 고르고, 그 행성의 직업(위)과 하고 싶은 일(왼쪽)로 문장 2개를 말해요.</div></div></li>
+        </ol>
+        <div class="remember">⭐ Remember! The score belongs to the winning team. 점수는 이긴 사람의 팀이 받아요.</div>
+      </div>
+      <button class="btn" id="goBoard">Let's start! 🚀</button>
+    </div>
+  </section>
+
+  <!-- board -->
+  <section class="screen" id="scBoard" hidden>
+    <div class="top">
+      <div class="team B" id="tB"><span class="nm">TEAM B</span><span class="sc" id="sB">0</span><span class="adj"><button data-t="B" data-d="1" aria-label="Team B 1점 더하기">+</button><button data-t="B" data-d="-1" aria-label="Team B 1점 빼기">−</button></span></div>
+      <div class="mid" id="mid"></div>
+      <div class="team A" id="tA"><span class="nm">TEAM A</span><span class="sc" id="sA">0</span><span class="adj"><button data-t="A" data-d="1" aria-label="Team A 1점 더하기">+</button><button data-t="A" data-d="-1" aria-label="Team A 1점 빼기">−</button></span></div>
+    </div>
+    <div class="corner"><span>I want to be ➡<br>⬇ I want to</span></div>
+    <div id="grid"></div>
+    <div class="corner-btns">
+      <button class="iconbtn" id="undoBtn">↶ 점수 되돌리기</button>
+      <button class="iconbtn" id="soundBtn">🔊 소리 켬</button>
+      <button class="iconbtn" id="fsBtn">⛶ 전체화면</button>
+      <button class="iconbtn" id="endBtn">🏁 게임 끝</button>
+    </div>
+  </section>
+
+  <!-- overlay for sentence check / missions / next player -->
+  <section class="overlay" id="ov" hidden><div class="panel card" id="card"></div></section>
+</div></div>
+
+<script>
+// ===== Board data (from the PPT: columns = jobs, rows = "I want to" phrases) =====
+const JOBS = ["cook","teacher","scientist","soccer player","animal doctor","car designer"];
+const PHRASES = ["make food","design cars","play in the World Cup","teach English","help animals"];
+// mission id for each planet, row by row (same links as the PPT's 30 planets)
+const MAP = [
+  ["time","p1","bubble2","p4","give","p3"],
+  ["p1","broken","alien2","lab","p4","sushi"],
+  ["p2","wheelGood","p2","supply","alien1","p5"],
+  ["lost2","p3","treasure","p5","wheelBad","evil"],
+  ["surf","lost4","mushroom","bubble1","p3","nothing"],
+];
+// planet look: hue pairs + ring
+const PLANET_STYLE = [
+  ["#e0533d","#ff9b54",0],["#4fb3bf","#2b6f8a",0],["#3f9f4f","#a6e07a",0],["#d9a066","#8f5a2e",1],["#c54b8c","#ff9ad5",0],["#e04848","#ff8a5c",0],
+  ["#5aa0e0","#1f4f8f",0],["#7a8a9a","#c0ccd8",0],["#9b59d0","#e0b0ff",1],["#e08a2e","#ffd27a",0],["#2e8f6a","#7ee0b5",0],["#b03a2e","#ff6f61",1],
+  ["#3a4fd0","#8fa0ff",0],["#d0b04f","#fff09a",0],["#4fd0d0","#1f7a8a",0],["#a0522d","#e0a070",1],["#6a3ad0","#b08aff",0],["#e0e0e0","#9aa8c0",0],
+  ["#d04f6a","#ffb0c0",0],["#2e6fd0","#7ec8ff",1],["#e0c040","#a07a20",0],["#40b060","#c0f0a0",0],["#8f2ed0","#ff7ae0",0],["#c03030","#601818",1],
+  ["#5070a0","#a0c0e0",0],["#d07040","#f0c080",0],["#30a0a0","#a0f0e0",1],["#e06aa0","#ffd0e8",0],["#7090ff","#2030a0",0],["#904020","#d08050",0],
+];
+
+// ===== State =====
+const S = { scores:{A:0,B:0}, used:[], turn:null, hist:[], sound:true };
+const KEY = "spaceAdventure.v1";
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)||"null"); if (d && d.scores) Object.assign(S, d, {turn:null}); }catch(e){} }
+const $ = id => document.getElementById(id);
+const other = t => t==="A" ? "B" : "A";
+const TEAM = t => `Team ${t}`;
+
+// ===== Stage scaling =====
+function fit(){ const s = Math.min(innerWidth/1600, innerHeight/900); $("stage").style.transform = `scale(${s})`; }
+addEventListener("resize", fit); fit();
+
+// ===== Stars =====
+(function stars(){
+  const c = $("stars"), g = c.getContext("2d"); let t = 0;
+  const pts = Array.from({length:170}, () => ({x:Math.random()*400, y:Math.random()*225, s:Math.random()<.12?2:1, p:Math.random()*6}));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function draw(){
+    g.clearRect(0,0,400,225);
+    pts.forEach(p => { const a = .35 + .65*Math.abs(Math.sin(p.p + t/40)); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); });
+    t++; if (!reduce) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ===== Pixel planet =====
+function drawPlanet(cv, [c1,c2,ring], seed){
+  const N = 32, g = cv.getContext("2d"); cv.width = N; cv.height = N;
+  let r = seed*9301+49297; const rnd = () => (r = (r*9301+49297)%233280)/233280;
+  const cx = 16, cy = 16, R = ring ? 10 : 12;
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+    const dx = x-cx+.5, dy = y-cy+.5, d = Math.hypot(dx,dy);
+    if (d <= R){
+      const band = Math.sin((y+seed*3)*0.9 + Math.sin(x*0.4+seed))>0.2;
+      let col = band ? c1 : c2;
+      if (dx+dy > R*0.6) col = shade(col,-0.35);            // shadow side
+      if (dx+dy < -R*0.9) col = shade(col,0.35);            // highlight
+      g.fillStyle = col; g.fillRect(x,y,1,1);
+    }
+  }
+  for (let i=0;i<3;i++){ const a = rnd()*6.28, rr = rnd()*R*.6; const x = Math.round(cx+Math.cos(a)*rr), y = Math.round(cy+Math.sin(a)*rr); g.fillStyle = shade(c2,-0.25); g.fillRect(x,y,2,2); }
+  if (ring){ // tilted ellipse ring: the part behind the planet is hidden, the front part crosses it
+    const cos = Math.cos(-0.35), sin = Math.sin(-0.35);
+    for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+      const dx = x-cx+.5, dy = y-cy+.5, u = dx*cos - dy*sin, v = dx*sin + dy*cos;
+      const e = (u*u)/(15*15) + (v*v)/(4.2*4.2);
+      if (e > 0.72 && e < 1.05){ const inside = Math.hypot(dx,dy) <= R; if (!inside || v > 0){ g.fillStyle = e > 0.9 ? "#c9a86a" : "#f3e2b0"; g.fillRect(x,y,1,1); } }
+    }
+  }
+}
+function shade(hex, f){ const n = parseInt(hex.slice(1),16); let r=n>>16, g=(n>>8)&255, b=n&255;
+  const m = v => Math.max(0,Math.min(255, Math.round(f<0 ? v*(1+f) : v+(255-v)*f)));
+  return "#"+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,"0")).join(""); }
+
+// ===== Sound (8-bit beeps, no files) =====
+let AC = null;
+function beep(notes){
+  if (!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    let t = AC.currentTime;
+    notes.forEach(([f,d,type]) => { const o = AC.createOscillator(), v = AC.createGain(); o.type = type||"square"; o.frequency.value = f;
+      v.gain.setValueAtTime(.08,t); v.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t+d); t += d*0.9; });
+  }catch(e){}
+}
+const SND = { coin:()=>beep([[988,.08],[1319,.18]]), bad:()=>beep([[392,.12],[311,.12],[233,.25]]), click:()=>beep([[660,.05]]), tick:()=>beep([[1200,.02,"triangle"]]),
+  win:()=>beep([[523,.1],[659,.1],[784,.1],[1047,.3]]) };
+
+// ===== Screens =====
+function show(id){ ["scTitle","scRules","scBoard"].forEach(s => $(s).hidden = s!==id); }
+$("goRules").onclick = () => { SND.click(); show("scRules"); };
+$("goResume").onclick = () => { SND.click(); show("scBoard"); renderBoard(); };
+$("goBoard").onclick = () => { SND.click(); show("scBoard"); renderBoard(); };
+
+// ===== Board =====
+const COLX = i => 270 + i*218, ROWY = r => 188 + r*136;
+function buildGrid(){
+  const grid = $("grid"); grid.innerHTML = "";
+  JOBS.forEach((j,i) => { const d = document.createElement("div"); d.className = "job"; d.style.left = (COLX(i)+6)+"px"; d.style.width = "206px"; d.textContent = j; grid.appendChild(d); });
+  PHRASES.forEach((p,r) => { const d = document.createElement("div"); d.className = "phr"; d.style.top = (ROWY(r)+6)+"px"; d.textContent = p; grid.appendChild(d); });
+  MAP.forEach((row,r) => row.forEach((m,c) => {
+    const k = r*6+c, b = document.createElement("button"); b.className = "planet"; b.dataset.k = k;
+    b.style.left = (COLX(c)+50)+"px"; b.style.top = (ROWY(r)+6)+"px";
+    b.setAttribute("aria-label", `${JOBS[c]} · ${PHRASES[r]} 행성`);
+    const cv = document.createElement("canvas"); drawPlanet(cv, PLANET_STYLE[k], k+3); b.appendChild(cv);
+    const mk = document.createElement("span"); mk.className = "mark"; mk.textContent = ""; b.appendChild(mk);
+    b.onclick = () => pickPlanet(k);
+    grid.appendChild(b);
+  }));
+}
+function renderScores(pop){
+  ["A","B"].forEach(t => { $("s"+t).textContent = S.scores[t]; $("t"+t).classList.toggle("turn", S.turn===t); });
+  if (pop) pop.forEach(t => { const el = $("t"+t); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); });
+}
+function renderBoard(){
+  renderScores();
+  document.querySelectorAll(".planet").forEach(b => {
+    const k = +b.dataset.k; b.classList.toggle("used", S.used.includes(k)); b.classList.toggle("lock", !S.turn);
+    b.querySelector(".mark").textContent = S.used.includes(k) ? "✓" : "";
+  });
+  const mid = $("mid");
+  if (!S.turn){
+    mid.innerHTML = `<span>가위바위보 이긴 팀은?</span><button class="btn b small" id="winB">◀ Team B</button><button class="btn a small" id="winA">Team A ▶</button>`;
+    $("winA").onclick = () => setTurn("A"); $("winB").onclick = () => setTurn("B");
+  } else {
+    mid.innerHTML = `<span><span class="q">“What do you want to be?”</span><br>${TEAM(S.turn)}, 행성을 골라요!</span><button class="btn ghost small" id="chg">바꾸기</button>`;
+    $("chg").onclick = () => { S.turn = null; renderBoard(); };
+  }
+  $("goResume").hidden = !(S.used.length || S.scores.A || S.scores.B);
+  save();
+}
+function setTurn(t){ SND.click(); S.turn = t; renderBoard(); }
+
+// ===== Scores =====
+function pushHist(){ S.hist.push({A:S.scores.A, B:S.scores.B}); if (S.hist.length>60) S.hist.shift(); }
+function setScores(a, b){ pushHist(); const old = {...S.scores}; S.scores.A = Math.max(0, Math.round(a)); S.scores.B = Math.max(0, Math.round(b));
+  renderScores(["A","B"].filter(t => old[t] !== S.scores[t])); save(); }
+function add(t, n){ const s = {...S.scores}; s[t] = Math.max(0, s[t]+n); setScores(s.A, s.B); }
+document.querySelectorAll(".team .adj button").forEach(b => b.onclick = () => { add(b.dataset.t, +b.dataset.d); SND.click(); });
+$("undoBtn").onclick = () => { const h = S.hist.pop(); if (h){ S.scores = h; renderScores(["A","B"]); save(); SND.click(); } };
+$("soundBtn").onclick = () => { S.sound = !S.sound; $("soundBtn").textContent = S.sound ? "🔊 소리 켬" : "🔇 소리 끔"; save(); };
+$("fsBtn").onclick = () => { try{ if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} };
+document.addEventListener("fullscreenchange", () => { $("fsBtn").textContent = document.fullscreenElement ? "✕ 전체화면 끄기" : "⛶ 전체화면"; setTimeout(fit,50); });
+$("endBtn").onclick = () => endGame();
+
+// ===== Overlay helpers =====
+let CUR = null; // {k, team, job, phrase}
+function card(html, who){ $("ov").hidden = false; $("card").innerHTML = (who ? `<span class="who ${who}">${TEAM(who)}</span>` : "") + html; }
+function closeCard(){ $("ov").hidden = true; }
+const sign = n => n>0 ? "+"+n : String(n);
+const art = w => /^[aeiou]/i.test(w) ? "an" : "a";
+
+// ===== Turn flow =====
+function pickPlanet(k){
+  if (!S.turn || S.used.includes(k)) return;
+  SND.click();
+  const r = Math.floor(k/6), c = k%6;
+  CUR = { k, team:S.turn, job:JOBS[c], phrase:PHRASES[r], mission:MAP[r][c] };
+  card(`<h2>SAY IT!</h2>
+    <div class="say">I want to be <b>${art(CUR.job)} ${CUR.job}</b>.<br>I want to <i>${CUR.phrase}</i>.</div>
+    <div class="ko">두 문장을 정확하게 말하면 미션이 열려요!</div>
+    <div class="row"><button class="btn good" id="okSay">✅ 잘 말했어요! 미션 열기</button><button class="btn ghost" id="noSay">❌ 못 말했어요</button></div>`, CUR.team);
+  $("okSay").onclick = () => { SND.coin(); S.used.push(k); save(); runMission(CUR.mission); };
+  $("noSay").onclick = () => { closeCard(); S.used.push(k); nextPlayer("문장을 못 말해서 이번 행성은 사라졌어요."); };
+}
+function nextPlayer(note){
+  S.turn = null; save();
+  card(`<div class="big-emoji">🪐</div><h2>Next player,<br>please stand up!</h2>
+    <div class="ko">${note ? note+"<br>" : ""}다음 차례 학생이 일어나요.</div>
+    <button class="btn" id="toBoard">행성 지도로 ▶</button>`);
+  $("toBoard").onclick = () => { closeCard(); renderBoard(); if (S.used.length >= 30) endGame(); };
+}
+// shows the outcome, applies the score change, then goes to the next player
+function outcome({emoji, title, ko, pts, apply, coins}){
+  const before = {...S.scores};
+  if (apply) apply();
+  const changed = before.A!==S.scores.A || before.B!==S.scores.B;
+  const good = typeof pts === "number" ? pts>0 : null;
+  (good===false || (pts && /lose|-/i.test(String(pts)))) ? SND.bad() : SND.coin();
+  const coinHtml = coins ? `<div class="coins">${Array.from({length:coins},(_,i)=>`<span class="coin" style="animation-delay:${i*.12}s">★</span>`).join("")}</div>` : "";
+  card(`${emoji ? `<div class="big-emoji">${emoji}</div>` : ""}${coinHtml}
+    <h2>${title}</h2>${ko ? `<div class="ko">${ko}</div>` : ""}
+    ${pts!==undefined ? `<div class="pts ${typeof pts==="number" ? (pts>0?"good":pts<0?"bad":"zero") : "good"}">${typeof pts==="number" ? (pts===0 ? "No points" : sign(pts)+" point"+(Math.abs(pts)>1?"s":"")) : pts}</div>` : ""}
+    <div class="summary">${changed ? `<span class="t B">TEAM B ${before.B} → ${S.scores.B}</span><span class="t A">TEAM A ${before.A} → ${S.scores.A}</span>` : `<span class="ko">점수 변화 없음</span>`}</div>
+    <button class="btn" id="goNext">다음 ▶</button>`, CUR.team);
+  $("goNext").onclick = () => nextPlayer();
+}
+const T = () => CUR.team, O = () => other(CUR.team);
+const sc = t => S.scores[t];
+function plus(n){ return () => add(T(), n); }
+function steal(n){ return () => { const take = Math.min(n, sc(O())); const s = {...S.scores}; s[T()] += take; s[O()] -= take; setScores(s.A, s.B); }; }
+const SWAP = () => setScores(S.scores.B, S.scores.A);
+const DOUBLE = () => { const s = {...S.scores}; s[T()] *= 2; setScores(s.A, s.B); };
+const LOSE_ALL = () => { const s = {...S.scores}; s[T()] = 0; setScores(s.A, s.B); };
+const ALL_LOSE = () => setScores(0, 0);
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+
+// ===== Missions =====
+function runMission(id){
+  const m = id.match(/^p(\d)$/);
+  if (m){ const n = +m[1]; return outcome({title:`You get ${n} point${n>1?"s":""}!`, ko:`${n}점을 얻었어요!`, pts:n, coins:n, apply:plus(n)}); }
+  ({
+    treasure: () => outcome({emoji:"💰", title:"You found treasure!", ko:"보물을 찾았어요!", pts:10, apply:plus(10)}),
+    broken:   () => outcome({emoji:"🛠️", title:"Your ship breaks!", ko:"우주선이 고장 났어요!", pts:-5, apply:plus(-5)}),
+    lost4:    () => outcome({emoji:"🌀", title:"You are lost!", ko:"길을 잃었어요!", pts:-4, apply:plus(-4)}),
+    lost2:    () => outcome({emoji:"🌀", title:"You are lost!", ko:"길을 잃었어요!", pts:-2, apply:plus(-2)}),
+    nothing:  () => outcome({emoji:"🏜️", title:"There is nothing here!", ko:"여기엔 아무것도 없어요.", pts:0}),
+    give:     () => outcome({emoji:"🪐", title:"+5 to your team,<br>+3 to another team.", ko:"우리 팀 +5, 상대 팀 +3!", pts:"+5 / +3",
+                 apply:() => { const s = {...S.scores}; s[T()] += 5; s[O()] += 3; setScores(s.A, s.B); }}),
+    evil:     () => outcome({emoji:"😈", title:"Evil planet!", ko:"상대 팀의 점수를 모두 빼앗아요!", pts:"STEAL ALL", apply:steal(Infinity)}),
+    alien1:   alienAttack, alien2: alienAttack,
+    time: timeMachine, mushroom: mushroomForest, supply: supplyTime, sushi: spaceSushi,
+    surf: spaceSurf, lab: scienceLab,
+    wheelGood: () => wheel(true), wheelBad: () => wheel(false),
+    bubble1: () => bubbles([[0,4,1,5],[1,-1,-2,0],[-1,-3,3,0],[1,2,0,1]]),
+    bubble2: () => bubbles([[0,2,1,2],[1,-1,-2,0],[1,5,0,-1],[10,0,-3,1]]),
+  })[id]();
+}
+function choice(html, opts){ // opts: [[label, cls, fn], ...]
+  card(html + `<div class="row">${opts.map((o,i)=>`<button class="btn ${o[1]||""}" data-i="${i}">${o[0]}</button>`).join("")}</div>`, CUR.team);
+  $("card").querySelectorAll(".row .btn").forEach(b => b.onclick = () => { SND.click(); opts[+b.dataset.i][2](); });
+}
+function noThanks(){ outcome({emoji:"🚀", title:"OK! Back to the ship.", ko:"그냥 돌아가요. 점수는 그대로예요.", pts:0}); }
+
+function alienAttack(){
+  choice(`<div class="big-emoji">👾🛸</div><h2>Alien attack!</h2><h3>RPS! Winner steals 4</h3>
+    <div class="ko">두 학생이 한 번 더 가위바위보! 이긴 팀이 상대 팀 점수 4점을 가져가요.</div>`,
+    [["◀ Team B 승리","b",() => alienWin("B")],["Team A 승리 ▶","a",() => alienWin("A")]]);
+}
+function alienWin(t){
+  const take = Math.min(4, sc(other(t)));
+  outcome({emoji:"⚔️", title:`${TEAM(t)} steals ${take}!`, ko:`${TEAM(t)}가 ${take}점을 가져가요.`, pts: take ? "STEAL "+take : 0,
+    apply:() => { const s = {...S.scores}; s[t] += take; s[other(t)] -= take; setScores(s.A, s.B); }});
+}
+function timeMachine(){
+  choice(`<div class="big-emoji">⏳</div><h2>A time machine!</h2><h3>Go to the…</h3><div class="ko">시간 여행 기계! 미래로 갈까요, 과거로 갈까요?</div>`,
+    [["FUTURE ⏩","a",() => outcome({emoji:"🌑", title:"The future is scary…", ko:"미래는 무서워요…", pts:0})],
+     ["⏪ PAST","b",() => outcome({emoji:"🌍", title:"Earth looks beautiful!", ko:"지구가 아름다워요!", pts:4, coins:4, apply:plus(4)})]]);
+}
+function mushroomForest(){
+  choice(`<div class="big-emoji">🍄🌲🍄</div><h2>Mushroom forest</h2><h3>Do you go into the mushroom forest?</h3><div class="ko">버섯 숲에 들어갈까요?</div>`,
+    [["YES","good",pickMushroom],["NO","ghost",noThanks]]);
+}
+function pickMushroom(){
+  const vals = shuffle([{v:"+5", f:plus(5), n:5},{v:"+2", f:plus(2), n:2},{v:"Double<br>Your Points", f:DOUBLE, n:"DOUBLE"}]);
+  picker(`<h2>Pick a space mushroom!</h2><div class="ko">버섯 하나를 골라요!</div>`, vals.map(x=>({e:"🍄", ...x})), x =>
+    outcome({emoji:"🍄", title: x.n==="DOUBLE" ? "Double your points!" : `You get ${x.n} points!`, ko: x.n==="DOUBLE" ? "우리 팀 점수 2배!" : `${x.n}점을 얻었어요!`, pts: x.n==="DOUBLE" ? "×2" : x.n, apply:x.f}));
+}
+function supplyTime(){
+  const vals = shuffle([{v:"Steal 5", f:steal(5), n:"STEAL 5"},{v:"+1", f:plus(1), n:1},{v:"+4", f:plus(4), n:4},{v:"0", f:null, n:0}]);
+  picker(`<h2>Supply time!</h2><h3>What are you going to buy?</h3><div class="ko">보급 상자 하나를 골라요!</div>`, vals.map(x=>({e:"📦", ...x})), x =>
+    outcome({emoji:"📦", title: typeof x.n==="number" ? (x.n ? `You get ${x.n} point${x.n>1?"s":""}!` : "Empty box!") : "Steal 5 points!", ko: typeof x.n==="number" ? (x.n ? `${x.n}점을 얻었어요!` : "빈 상자예요.") : "상대 팀에게서 5점을 가져와요!", pts:x.n, apply:x.f||undefined}));
+}
+function spaceSushi(){
+  const vals = shuffle([{v:"Switch<br>Points", f:SWAP, n:"SWITCH"},{v:"All Teams<br>Lose All", f:ALL_LOSE, n:"ALL LOSE"}]);
+  picker(`<h2>Today's lunch is<br>space sushi!</h2><h3>What are you going to pick?</h3><div class="ko">초밥 접시 하나를 골라요!</div>`, vals.map((x,i)=>({e: i ? "🍙" : "🍣", ...x})), x =>
+    outcome({emoji:"🍣", title: x.n==="SWITCH" ? "Switch points!" : "All teams lose all points!", ko: x.n==="SWITCH" ? "두 팀의 점수를 서로 바꿔요!" : "모든 팀의 점수가 0점이 돼요!", pts: x.n==="SWITCH" ? "SWITCH" : "ALL 0", apply:x.f}));
+}
+function spaceSurf(){
+  choice(`<div class="big-emoji">🏄‍♂️☄️</div><h2>Space surfing?</h2><h3>Do you want to go space surfing?</h3><div class="ko">우주 서핑을 할까요?</div>`,
+    [["YES","good",() => outcome({emoji:"💥", title:"Don't you know?<br>Space surfing is dangerous.", ko:"우주 서핑은 위험해요! 우리 팀 점수를 모두 잃어요.", pts:"LOSE ALL", apply:LOSE_ALL})],["NO","ghost",noThanks]]);
+}
+function scienceLab(){
+  choice(`<div class="big-emoji">🏚️🔬</div><h2>Scary science lab</h2><h3>You find a scary science lab. Go in?</h3><div class="ko">무서운 과학 실험실이에요. 들어갈까요?</div>`,
+    [["YES","good",() => choice(`<div class="big-emoji">👽</div><h2>A scary alien</h2><h3>You see a scary alien. Talk to him?</h3><div class="ko">무서운 외계인이 있어요. 말을 걸어 볼까요?</div>`,
+        [["YES","good",() => choice(`<div class="big-emoji">👽💬</div><h3>“Hello! Are you going to save me?<br>I hate this place!”</h3><div class="ko">“안녕! 나를 구해 줄 거니? 여기가 너무 싫어!”</div>`,
+            [["Yes.","good",() => outcome({emoji:"👽💰", title:"Yes? Thank you so much!<br>Here, take this!", ko:"고마워! 이거 받아!", pts:15, apply:plus(15)})],
+             ["No.","a",() => outcome({emoji:"👽🔫", title:"No? Why!!? Ok then…", ko:"왜!? 그럼…", pts:-10, apply:plus(-10)})]])],
+         ["NO","ghost",noThanks]])],
+     ["NO","ghost",noThanks]]);
+}
+// generic "pick one hidden thing" screen
+function picker(head, items, done){
+  card(head + `<div class="picks">${items.map((x,i)=>`<button class="pick" data-i="${i}"><span class="e">${x.e}</span><span class="v">?</span></button>`).join("")}</div>`, CUR.team);
+  const btns = [...$("card").querySelectorAll(".pick")];
+  btns.forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; SND.click();
+    btns.forEach((x,j) => { x.disabled = true; x.querySelector(".v").innerHTML = items[j].v; x.classList.add(j===i ? "open" : "dim"); });
+    setTimeout(() => done(items[i]), 1400);
+  });
+}
+// pick 3 bubbles
+function bubbles(values){
+  const flat = shuffle(values.flat()); const cols = [["#ff9ad5","#c0367a"],["#ffb347","#d0680f"]];
+  let picked = 0, total = 0;
+  card(`<h2>Pick 3 bubbles!</h2><div class="ko">비눗방울 3개를 골라요! 나온 점수를 모두 더해요.</div>
+    <div class="bub" id="bub"><span></span>${[1,2,3,4].map(n=>`<span class="lab">${n}</span>`).join("")}
+      ${["A","B","C","D"].map((L,r)=>`<span class="lab">${L}</span>`+[0,1,2,3].map(c=>{ const k=r*4+c, cc=cols[(r+c)%2]; return `<button data-k="${k}" style="--c1:${cc[0]};--c2:${cc[1]}" aria-label="${L}${c+1}"></button>`; }).join("")).join("")}
+    </div><div class="pts zero" id="bsum">0 / 3</div>`, CUR.team);
+  const bs = [...$("card").querySelectorAll(".bub button")];
+  bs.forEach(b => b.onclick = () => {
+    if (picked >= 3 || b.classList.contains("open")) return;
+    const v = flat[+b.dataset.k]; picked++; total += v;
+    b.classList.add("open"); b.disabled = true; b.textContent = v>0 ? "+"+v : String(v);
+    v>0 ? SND.coin() : v<0 ? SND.bad() : SND.tick();
+    $("bsum").textContent = `${sign(total)}  (${picked} / 3)`;
+    if (picked === 3){ bs.forEach(x => x.disabled = true);
+      setTimeout(() => outcome({emoji:"🫧", title:`Total ${sign(total)}!`, ko:"비눗방울 3개 점수의 합이에요.", pts: total, apply: total ? plus(total) : undefined}), 1300); }
+  });
+}
+// spin the wheel
+function wheel(good){
+  const segs = good
+    ? [["+1","#2bb5e8",plus(1)],["Change\npoints","#1d7fb8",SWAP],["+2","#2bb5e8",plus(2)],["2x\nPoints","#1d7fb8",DOUBLE],["+3","#2bb5e8",plus(3)],["+4","#1d7fb8",plus(4)],["+5","#2bb5e8",plus(5)],["Steal 5","#1d7fb8",steal(5)]]
+    : [["-2","#e8556b",plus(-2)],["-3","#9a3a5a",plus(-3)],["-4","#e8556b",plus(-4)],["Everyone\nLoses All","#9a3a5a",ALL_LOSE],["-1","#e8556b",plus(-1)],["Lose All","#9a3a5a",LOSE_ALL],["+0","#e8556b",null],["-1","#9a3a5a",plus(-1)]];
+  card(`<div class="split"><div class="wheelwrap"><canvas id="wh" width="520" height="520"></canvas><span class="ptr"></span><button class="spin" id="spinBtn">SPIN</button></div>
+    <div class="side"><h2 style="text-align:left">Spin<br>the wheel!</h2><div class="ko">SPIN을 눌러 룰렛을 돌려요. 딱 한 번만!</div><div class="pts zero" id="wres"></div></div></div>`, CUR.team);
+  const cv = $("wh"), g = cv.getContext("2d"), n = segs.length, R = 250;
+  let ang = 0;
+  function draw(){
+    g.clearRect(0,0,520,520); g.save(); g.translate(260,260); g.rotate(ang);
+    segs.forEach((s,i) => { const a0 = -Math.PI/2 + i*2*Math.PI/n, a1 = a0 + 2*Math.PI/n;
+      g.beginPath(); g.moveTo(0,0); g.arc(0,0,R,a0,a1); g.closePath(); g.fillStyle = s[1]; g.fill(); g.lineWidth = 4; g.strokeStyle = "#0b1033"; g.stroke();
+      g.save(); g.rotate((a0+a1)/2); g.textAlign = "center"; g.fillStyle = "#fff"; g.font = "bold 26px Nunito, Arial";
+      s[0].split("\n").forEach((l,k,arr) => g.fillText(l, R*0.66, 10 + (k-(arr.length-1)/2)*28)); g.restore(); });
+    g.beginPath(); g.arc(0,0,R,0,Math.PI*2); g.lineWidth = 10; g.strokeStyle = "#fff"; g.stroke(); g.restore();
+  }
+  draw();
+  $("spinBtn").onclick = () => {
+    $("spinBtn").disabled = true;
+    const pick = Math.floor(Math.random()*n);
+    // pointer is at the top (-90°). segment i centre sits at -90° + (i+.5)*seg; rotate so it lands under the pointer
+    const seg = 2*Math.PI/n, target = 6*2*Math.PI + (2*Math.PI - (pick+.5)*seg) + (Math.random()-.5)*seg*0.6;
+    const start = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 4200;
+    let lastSeg = -1;
+    (function frame(now){
+      const t = Math.min(1,(now-start)/dur), e = 1-Math.pow(1-t,3); ang = target*e; draw();
+      const cur = Math.floor((((-ang) % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI) / seg); if (cur !== lastSeg){ lastSeg = cur; SND.tick(); }
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        const s = segs[pick]; const label = s[0].replace("\n"," ");
+        $("wres").textContent = label;
+        setTimeout(() => {
+          const num = /^[+-]\d+$/.test(label) ? +label : label;
+          const ko = { "Change points":"두 팀의 점수를 서로 바꿔요!", "2x Points":"우리 팀 점수 2배!", "Steal 5":"상대 팀에게서 5점을 가져와요!", "Everyone Loses All":"모든 팀의 점수가 0점이 돼요!", "Lose All":"우리 팀 점수를 모두 잃어요!" }[label]
+            || (typeof num==="number" ? (num>0 ? `${num}점을 얻었어요!` : num<0 ? `${-num}점을 잃었어요.` : "아무 일도 없어요.") : "");
+          outcome({emoji:"🎡", title: label, ko, pts: num, apply: s[2] || undefined});
+        }, 1100);
+      }
+    })(start);
+  };
+}
+
+// ===== End =====
+function endGame(){
+  const a = S.scores.A, b = S.scores.B;
+  const w = a===b ? null : (a>b ? "A" : "B");
+  SND.win();
+  card(`<div class="big-emoji">${w ? "🏆" : "🤝"}</div><h2>${w ? `${TEAM(w)} WINS!` : "DRAW!"}</h2>
+    <div class="summary" style="font-size:34px"><span class="t B" style="font-size:30px">TEAM B ${b}</span><span class="t A" style="font-size:30px">TEAM A ${a}</span></div>
+    <div class="ko">${S.used.length}개 행성을 탐험했어요.</div>
+    <div class="row"><button class="btn ghost" id="backBoard">◀ 계속하기</button><button class="btn" id="newGame">↺ 새 게임</button></div>`);
+  $("backBoard").onclick = () => { closeCard(); renderBoard(); };
+  $("newGame").onclick = () => { S.scores = {A:0,B:0}; S.used = []; S.turn = null; S.hist = []; save(); closeCard(); show("scTitle"); renderBoard(); };
+}
+
+// ===== Boot =====
+load(); buildGrid(); renderBoard(); $("soundBtn").textContent = S.sound ? "🔊 소리 켬" : "🔇 소리 끔";
+</script>
+</body>
+</html>
