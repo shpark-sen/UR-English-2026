@@ -1,0 +1,230 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What will you do?</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@800;900&display=swap"><style>
+/* Layout: fixed 1600×900 stage scaled to the screen. Left: two slot reels (WHEN + WHAT). Right: the A/B dialogue that fills in step by step.
+   Look: same winter-night world as Pass the Ball (Lesson 12) — ink-blue sky, snow, coral for the question, mint for the answer. Single committed look. */
+:root{
+  --sky:#0f2747; --sky2:#173a66; --ink:#f3f8ff; --muted:#a8c0de; --line:#2e5687;
+  --coral:#ff6b57; --sun:#ffd54a; --mint:#5fe0b5; --card:#ffffff; --card-ink:#172a45;
+  --display:"Jua","배달의민족 주아","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --en:"Nunito","Segoe UI",system-ui,sans-serif;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:#081629;color:var(--ink);font-family:var(--display);overflow:hidden}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+#fit{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:clip;
+  background:radial-gradient(1000px 600px at 50% 115%,#2a5a92 0%,transparent 60%),linear-gradient(180deg,#0b1e3a,var(--sky) 55%,var(--sky2))}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.top{position:absolute;left:40px;right:40px;top:26px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
+.brand .tag{font-family:var(--en);font-weight:900;font-size:16px;letter-spacing:.18em;color:var(--sun)}
+.brand h1{margin:4px 0 0;font-family:var(--en);font-weight:900;font-size:52px;line-height:1}
+.brand h1 span{color:var(--coral)}
+.tools{display:flex;gap:10px}
+.tbtn{font-size:20px;border:2px solid var(--line);background:#ffffff12;border-radius:14px;padding:8px 16px}
+.tbtn[aria-pressed="true"]{background:var(--sun);color:#2a2000;border-color:var(--sun)}
+
+/* reels */
+.reels{position:absolute;left:40px;top:max(140px, calc(50% - 300px));width:640px;display:flex;flex-direction:column;gap:22px}
+.reel{background:#0a1d38;border:4px solid var(--line);border-radius:28px;height:250px;position:relative;overflow:hidden;box-shadow:inset 0 0 40px #0008}
+.reel .lab{position:absolute;left:18px;top:12px;font-family:var(--en);font-weight:900;font-size:20px;letter-spacing:.14em;z-index:2}
+.reel.when .lab{color:var(--coral)} .reel.what .lab{color:var(--mint)}
+.reel .win{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.reel .t{font-family:var(--en);font-weight:900;font-size:66px;line-height:1.05}
+.reel.when .t{color:#fff}
+.reel .k{font-size:26px;color:var(--muted)}
+.reel .pic{font-family:var(--emoji);font-size:120px;line-height:1}
+.reel .pic .zh{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;font-size:80px;color:#ff8a7a;font-weight:700}
+.reel.spinning .win{animation:blur .09s linear infinite}
+@keyframes blur{0%{transform:translateY(-30px);filter:blur(2px);opacity:.6}100%{transform:translateY(30px);filter:blur(2px);opacity:.6}}
+.reel.land .win{animation:land .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes land{0%{transform:translateY(-40px)}100%{transform:none}}
+.spin{width:100%;font-size:40px;border:0;border-radius:999px;padding:16px;background:var(--coral);color:#fff;box-shadow:0 8px 0 #b8402f}
+.spin:active{transform:translateY(5px);box-shadow:0 3px 0 #b8402f}
+.spin:disabled{opacity:.6;cursor:default}
+
+/* dialogue */
+.talk{position:absolute;left:720px;right:40px;top:max(150px, calc(50% - 300px));bottom:40px;display:flex;flex-direction:column;gap:28px}
+.line{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:center;transition:opacity .25s}
+.line.wait{opacity:.28}
+.who{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-family:var(--en);font-weight:900;font-size:44px;color:#fff}
+.who.A{background:var(--coral)} .who.B{background:#2fae86}
+.bubble{background:var(--card);color:var(--card-ink);border-radius:30px;padding:26px 34px;font-family:var(--en);font-weight:900;font-size:54px;line-height:1.25;position:relative;min-height:124px;display:block}
+.bubble::before{content:"";position:absolute;left:-16px;top:40px;border:16px solid transparent;border-right-color:var(--card);border-left:0}
+.bubble .hl{color:var(--coral)}
+.bubble .hl2{color:#1d9c74}
+.bubble .blank{display:inline-block;width:300px;border-bottom:6px solid #c9d7ea;height:1em;vertical-align:baseline}
+.bubble .hint{display:block;font-family:var(--display);font-weight:400;font-size:32px;color:#1d6fd1;margin-top:8px}
+.bubble .hint.en{font-family:var(--en);font-weight:900}
+.bubble .blank.qb{width:540px}
+.next{align-self:flex-end;font-size:30px;border:0;border-radius:999px;padding:12px 32px;background:var(--sun);color:#2a2000;box-shadow:0 7px 0 #b99400}
+.next:active{transform:translateY(4px);box-shadow:0 3px 0 #b99400}
+.keys{font-size:18px;color:var(--muted);align-self:flex-end}
+
+/* settings */
+.sheet{position:absolute;right:40px;top:110px;width:600px;background:#0d2240f2;border:2px solid var(--line);border-radius:22px;padding:22px 24px;z-index:6;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 50px #000a}
+.sheet h2{margin:0;font-size:28px}
+.grp{display:flex;flex-direction:column;gap:8px}
+.grp > span{font-size:20px;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font-size:19px;border:2px solid var(--line);background:#ffffff10;border-radius:12px;padding:7px 14px}
+.seg button[aria-pressed="true"]{background:var(--mint);color:#06301f;border-color:var(--mint)}
+.seg.times button{font-family:var(--en);font-weight:800}
+.note{font-size:16px;color:var(--muted);line-height:1.4;margin:0}
+.closeS{align-self:center;font-size:24px;border:0;border-radius:999px;padding:10px 30px;background:var(--sun);color:#2a2000}
+@media (prefers-reduced-motion: reduce){.reel.spinning .win,.reel.land .win{animation:none}}
+</style></head><body>
+
+<div id="fit"><div id="stage">
+  <canvas id="snow" width="800" height="450" aria-hidden="true"></canvas>
+  <header class="top">
+    <div class="brand">
+      <div class="tag">LESSON 12 · READ AND TALK PRACTICE</div>
+      <h1>What will you do <span>?</span></h1>
+    </div>
+    <div class="tools">
+      <button class="tbtn" id="setBtn" aria-pressed="false">⚙️ 설정</button>
+      <button class="tbtn" id="fsBtn">⛶ 전체화면</button>
+    </div>
+  </header>
+
+  <section class="reels">
+    <div class="reel when" id="rWhen"><span class="lab">WHEN?</span><div class="win" id="wWhen"><div class="t">?</div></div></div>
+    <div class="reel what" id="rWhat"><span class="lab">WHAT?</span><div class="win" id="wWhat"><div class="pic">❔</div></div></div>
+    <button class="spin" id="spinBtn">🎰 SPIN!</button>
+  </section>
+
+  <section class="talk">
+    <div class="line wait" id="l1"><span class="who A">A</span><div class="bubble" id="b1"><span class="blank qb"></span> ?</div></div>
+    <div class="line wait" id="l2"><span class="who B">B</span><div class="bubble" id="b2">I will <span class="blank"></span>.</div></div>
+    <div class="line wait" id="l3"><span class="who A">A</span><div class="bubble" id="b3">That sounds fun!</div></div>
+    <button class="next" id="nextBtn" hidden>대답 보기 ▶</button>
+    <div class="keys">Space: SPIN → 질문 확인 → 정답 보기</div>
+  </section>
+
+  <section class="sheet" id="sheet" hidden>
+    <h2>⚙️ 설정</h2>
+    <div class="grp"><span>📘 교과서 시간 표현 (눌러서 켜고 끄기)</span><div class="seg times" id="segTimes"></div></div>
+    <div class="grp"><span>➕ 추가 시간 표현 (필요할 때 켜기)</span><div class="seg times" id="segTimesX"></div></div>
+    <div class="grp"><span>대답 힌트 난이도</span>
+      <div class="seg" id="segLevel">
+        <button data-v="en" aria-pressed="true">쉬움: 그림 + 영어</button>
+        <button data-v="ko" aria-pressed="false">보통: 그림 + 한국어</button>
+        <button data-v="pic" aria-pressed="false">도전: 그림만</button>
+      </div></div>
+    <p class="note">after school(방과 후)에는 어울리지 않는 대답(스키 캠프, 여행)은 나오지 않아요.</p>
+    <button class="closeS" id="closeSet">닫기</button>
+  </section>
+</div></div>
+
+<script>
+const TIMES = [
+  {en:"this winter", ko:"이번 겨울에", tb:1},
+  {en:"this weekend", ko:"이번 주말에", tb:1},
+  {en:"this Saturday", ko:"이번 토요일에", tb:1},
+  {en:"this Friday", ko:"이번 금요일에", tb:1},
+  {en:"tomorrow", ko:"내일"},
+  {en:"this Wednesday", ko:"이번 수요일에"},
+  {en:"this Sunday", ko:"이번 일요일에"},
+  {en:"after school", ko:"방과 후에"},
+];
+// textbook Listen and Say phrases (Lesson 12)
+const ACTS = [
+  {en:"learn Chinese", ko:"중국어를 배우다", pic:'<span class="zh">你好</span>📖'},
+  {en:"visit the museum", ko:"박물관을 방문하다", pic:"🏛️🦖"},
+  {en:"stay home", ko:"집에 있다", pic:"🏠🛋️"},
+  {en:"join a ski camp", ko:"스키 캠프에 참가하다", pic:"⛷️🏔️", no:["after school"]},
+  {en:"go on a trip", ko:"여행을 가다", pic:"🧳✈️", no:["after school"]},
+  {en:"take a coding class", ko:"코딩 수업을 듣다", pic:"💻🤖"},
+];
+const $ = id => document.getElementById(id);
+const S = { on: TIMES.filter(t=>t.tb).map(t=>t.en), level:"en", step:0, time:null, act:null, last:"" };
+try{ const d = JSON.parse(localStorage.getItem("wwyd.v2")||"null"); if (d){ const v = Array.isArray(d.on) ? d.on.filter(x=>TIMES.some(t=>t.en===x)) : []; if (v.length) S.on = v; if (d.level) S.level = d.level; } }catch(e){}
+const save = () => { try{ localStorage.setItem("wwyd.v2", JSON.stringify({on:S.on, level:S.level})); }catch(e){} };
+
+function fit(){
+  const st = $("stage"), vw = innerWidth, vh = innerHeight, a = vw / vh;
+  let W = 1600, H = 900;
+  if (a > 16/9) W = Math.round(900 * a); else H = Math.round(1600 / a);
+  st.style.width = W + "px"; st.style.height = H + "px";
+  st.style.transform = `scale(${vw / W})`;
+}
+addEventListener("resize", fit); fit();
+(function(){ const c=$("snow"), g=c.getContext("2d"), reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const f=Array.from({length:120},()=>({x:Math.random()*800,y:Math.random()*450,r:Math.random()*1.6+.5,s:Math.random()*.45+.2,w:Math.random()*6}));
+  (function d(){ g.clearRect(0,0,800,450); g.fillStyle="#ffffffaa"; f.forEach(p=>{p.y+=p.s;p.w+=.02;p.x+=Math.sin(p.w)*.3;if(p.y>452){p.y=-4;p.x=Math.random()*800;} g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();}); if(!reduce) requestAnimationFrame(d); })(); })();
+
+// tiny sounds
+let AC=null;
+function blip(f,d,type="square",vol=.06){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime; o.type=type;o.frequency.value=f; v.gain.setValueAtTime(vol,t); v.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){} }
+
+const whenHTML = t => `<div class="t">${t.en}</div><div class="k">${t.ko}</div>`;
+const whatHTML = a => `<div class="pic">${a.pic}</div>`;
+
+function spin(){
+  if ($("spinBtn").disabled) return;
+  const times = TIMES.filter(t => S.on.includes(t.en)); if (!times.length) return;
+  let time, act, guard = 0;
+  do { time = times[Math.floor(Math.random()*times.length)];
+       const ok = ACTS.filter(a => !(a.no||[]).includes(time.en));
+       act = ok[Math.floor(Math.random()*ok.length)]; guard++;
+  } while (time.en+act.en === S.last && guard < 20);
+  S.last = time.en+act.en; S.time = time; S.act = act; S.step = 0; render();
+  $("spinBtn").disabled = true;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rW = $("rWhen"), rA = $("rWhat");
+  rW.classList.add("spinning"); rA.classList.add("spinning");
+  let n = 0;
+  const iv = setInterval(() => { n++; $("wWhen").innerHTML = whenHTML(times[n%times.length]); $("wWhat").innerHTML = whatHTML(ACTS[(n*5)%ACTS.length]); blip(700+ (n%3)*90,.03,"triangle",.04); }, 80);
+  const land = (el, win, html) => { el.classList.remove("spinning"); win.innerHTML = html; el.classList.remove("land"); void el.offsetWidth; el.classList.add("land"); blip(988,.12); };
+  setTimeout(() => land(rW, $("wWhen"), whenHTML(time)), reduce ? 100 : 1100);
+  setTimeout(() => { clearInterval(iv); land(rW, $("wWhen"), whenHTML(time)); land(rA, $("wWhat"), whatHTML(act)); S.step = 1; render(); $("spinBtn").disabled = false; }, reduce ? 200 : 1800);
+}
+
+function render(){
+  const t = S.time, a = S.act, st = S.step;
+  $("l1").classList.toggle("wait", st < 1);
+  $("l2").classList.toggle("wait", st < 2);
+  $("l3").classList.toggle("wait", st < 3);
+  if (st >= 2 && t) $("b1").innerHTML = `What will you do <span class="hl">${t.en}</span>?`;
+  else if (st === 1) $("b1").innerHTML = `<span class="blank qb"></span> ?<div class="hint">🗣️ 시간 표현을 넣어 질문을 만들어 말해 보세요!</div>`;
+  else $("b1").innerHTML = '<span class="blank qb"></span> ?';
+  if (st < 2 || !a) $("b2").innerHTML = 'I will <span class="blank"></span>.';
+  else if (st === 2){
+    const tip = S.level==="en" ? `<div class="hint en">💡 ${a.en}</div>` : S.level==="ko" ? `<div class="hint">💡 ${a.ko}</div>` : "";
+    $("b2").innerHTML = `I will <span class="blank"></span>.<div class="hint">🗣️ 알맞은 어구를 넣어 대답을 해 보세요.</div>${tip}`;
+  } else $("b2").innerHTML = `I will <span class="hl2">${a.en}</span>.`;
+  const nb = $("nextBtn");
+  nb.hidden = st < 1 || st >= 3;
+  nb.textContent = st === 1 ? "질문 확인 ▶" : "정답 보기 ▶";
+}
+function next(){ if (S.step>=1 && S.step<3){ S.step++; render(); blip(S.step===3?1175:880,.1); } }
+$("spinBtn").onclick = spin;
+$("nextBtn").onclick = next;
+
+// settings
+function buildTimes(){
+  const el = $("segTimes"), ex = $("segTimesX"); el.innerHTML = ""; ex.innerHTML = "";
+  TIMES.forEach(t => { const b = document.createElement("button"); b.textContent = t.en; b.setAttribute("aria-pressed", S.on.includes(t.en) ? "true":"false");
+    b.onclick = () => { const on = S.on.includes(t.en); if (on && S.on.length===1) return; S.on = on ? S.on.filter(x=>x!==t.en) : [...S.on, t.en]; save(); buildTimes(); };
+    (t.tb ? el : ex).appendChild(b); });
+}
+buildTimes();
+$("segLevel").querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.v===S.level ? "true":"false");
+  b.onclick = () => { S.level = b.dataset.v; save(); $("segLevel").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b ? "true":"false")); render(); }; });
+$("setBtn").onclick = () => { const o = $("sheet").hidden; $("sheet").hidden = !o; $("setBtn").setAttribute("aria-pressed", o?"true":"false"); };
+$("closeSet").onclick = () => { $("sheet").hidden = true; $("setBtn").setAttribute("aria-pressed","false"); };
+$("fsBtn").onclick = () => { try{ if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} };
+document.addEventListener("fullscreenchange", () => { $("fsBtn").textContent = document.fullscreenElement ? "✕ 전체화면 끄기" : "⛶ 전체화면"; setTimeout(fit,50); });
+document.addEventListener("keydown", e => {
+  if (e.key===" "){ e.preventDefault(); if (S.step===0 || S.step===3) spin(); else next(); }
+  else if (e.key==="Escape"){ $("sheet").hidden = true; $("setBtn").setAttribute("aria-pressed","false"); }
+});
+render();
+</script>
+</body></html>
