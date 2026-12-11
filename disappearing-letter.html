@@ -1,0 +1,246 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Disappearing Letter</title><meta name="claude:search" content="A classroom reading game for projectors: two airmail letters from a textbook story sit side by side on a snowy night sky, and each step snow covers more of their words until students read the whole letters from memory. The class can read together or split into two teams that each read one letter. Similar to a disappearing-text or vanishing-words memory reading drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@800;900&display=swap"><style>
+/* VOICE classroom game for 5th graders, projected
+   IDEA two airmail letters left out in the snow; each round snowflakes settle on more words
+   PICTURE the two letter sheets themselves, large, with snow-covered word pills
+   COLOUR ink-blue night sky, cream paper, coral (Potter) and teal (Noel) airmail stripes, yellow action
+   TYPE Jua for Korean UI + Nunito 800 for the English letters
+   LAYOUT fixed 1600x900 stage scaled to the screen (wider screens extend sideways); letters side by side, controls top and bottom */
+:root{color-scheme:dark;--sky1:#0a1a36;--sky2:#17345f;--paper:#fffaf0;--ink:#2a2320;--potter:#e5604f;--noel:#22a58a;--snow:#e3eefb;--snow2:#b9d0ec;--flake:#6f9bd1;--yel:#ffd23f;--line:#ffffff2e;--kr:"Jua",system-ui,sans-serif;--en:"Nunito",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--sky1);color:#fff;font-family:var(--kr);overflow:hidden}
+#fit{position:fixed;inset:0;overflow:hidden;background:var(--sky1)}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:clip;background:radial-gradient(120% 90% at 50% 110%,var(--sky2),var(--sky1) 70%)}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.top{position:absolute;left:32px;right:32px;top:18px;display:flex;align-items:center;justify-content:space-between;gap:20px;z-index:3}
+.brand .tag{font:900 15px/1 var(--en);letter-spacing:.06em;color:var(--yel)}
+.brand h1{margin:6px 0 0;font:900 46px/1 var(--en);letter-spacing:-.02em}
+.brand h1 b{color:#9fd0ff}
+.lvl{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pips{display:flex;gap:10px;align-items:center;font-size:22px;color:#cfe0f5}
+.pip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:2px solid var(--line);font-size:18px;color:#ffffff55}
+.pip.on{background:var(--snow);color:var(--flake);border-color:#fff}
+.msg{font-size:22px;color:#dbe8f8;white-space:nowrap}
+.tools{display:flex;gap:10px;align-items:center}
+button{font-family:var(--kr);cursor:pointer;border:0}
+.tools button,.seg button{font-size:20px;padding:10px 16px;border-radius:14px;background:#ffffff14;color:#e9f1fb;border:2px solid var(--line)}
+.tools button:hover{background:#ffffff26}
+.seg{display:flex;background:#ffffff10;border-radius:16px;padding:3px;gap:3px;border:2px solid var(--line)}
+.seg button{border:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--yel);color:#2a2320}
+.papers{position:absolute;left:50%;top:118px;width:1540px;height:690px;transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:40px;z-index:2}
+.paper{position:relative;padding:12px;border-radius:18px;transition:opacity .3s,filter .3s,transform .3s;cursor:default}
+.paper.p{background:repeating-linear-gradient(-45deg,var(--potter) 0 16px,#fff 16px 30px,#2f5da8 30px 46px,#fff 46px 60px);transform:rotate(-.6deg)}
+.paper.n{background:repeating-linear-gradient(-45deg,var(--noel) 0 16px,#fff 16px 30px,#2f5da8 30px 46px,#fff 46px 60px);transform:rotate(.6deg)}
+.sheet{position:relative;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:10px;padding:26px 40px;box-shadow:inset 0 0 0 1px #0000000d}
+.from{display:inline-block;font-size:22px;padding:6px 14px;border-radius:999px;color:#fff;margin-bottom:12px}
+.p .from{background:var(--potter)}
+.n .from{background:var(--noel)}
+.stamp{position:absolute;right:26px;top:20px;width:96px;height:116px}
+.body{font:800 31px/1.38 var(--en)}
+.ln{white-space:nowrap}
+.hb{font:.58em/1 var(--kr);vertical-align:middle;margin-left:.4em;padding:.33em .55em;border-radius:999px;background:#f1ebe0;color:#8a7d70;border:2px solid #e4dccd;position:relative;top:-3px}
+.hb:hover{background:#ffe9a8;color:#5a4a20}
+.hb[aria-pressed=true]{background:var(--yel);color:#2a2320;border-color:#e8b923}
+.ko{display:block;white-space:normal;font:0.7em/1.3 var(--kr);color:#a24a3c;margin:0 0 .15em 4px}
+.n .ko{color:#17806a}
+.gap{height:.45em}
+.w{position:relative;padding:0 .07em;border-radius:10px;transition:color .25s,background .25s}
+.w.hid{color:transparent;background:var(--snow);box-shadow:inset 0 -3px 0 var(--snow2)}
+.w.hid::after{content:"❄";position:absolute;inset:0;display:grid;place-items:center;color:var(--flake);font-size:.66em}
+.w.fall::after{animation:fall .7s ease-out}
+@keyframes fall{0%{transform:translateY(-46px) rotate(-90deg);opacity:0}100%{transform:none;opacity:1}}
+.w.hid{cursor:pointer}
+.w.hid:hover{background:#d3e4f8}
+.peek .w.hid,.w.hid.shown{color:#5f8cc6;background:#eef5ff}
+.peek .w.hid::after,.w.hid.shown::after{content:none}
+.hb{touch-action:none;user-select:none;-webkit-user-select:none}
+.team{position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:26px;padding:8px 22px;border-radius:999px;background:var(--yel);color:#2a2320;box-shadow:0 6px 18px #0006;display:none;white-space:nowrap;z-index:2}
+.role .paper{cursor:pointer}
+.role .paper.dim{opacity:.38;filter:grayscale(.6)}
+.role .paper.spot .team{display:block}
+.bottom{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:16px;z-index:3}
+.bottom button{font-size:26px;padding:14px 24px;border-radius:18px;background:#ffffff16;color:#fff;border:2px solid var(--line)}
+.bottom .big{font-size:32px;padding:14px 40px;background:var(--yel);color:#2a2320;border:0;box-shadow:0 6px 0 #c99a12}
+.bottom .big:active{transform:translateY(3px);box-shadow:0 3px 0 #c99a12}
+#peek{touch-action:none;user-select:none}
+.keys{position:absolute;right:32px;bottom:34px;font-size:17px;color:#9db4d3;z-index:3}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.w.fall::after{animation:none}#snow{display:none}}
+</style></head><body>
+
+<div id="fit"><div id="stage">
+  <canvas id="snow"></canvas>
+  <header class="top">
+    <div class="brand"><span class="tag">LESSON 12 · 4차시 LET’S READ</span><h1>Disappearing <b>Letter</b></h1></div>
+    <div class="lvl"><div class="pips" id="pips"></div><div class="msg" id="msg"></div></div>
+    <div class="tools">
+      <div class="seg" id="mode"><button type="button" data-m="all" aria-pressed="true">함께 읽기</button><button type="button" data-m="role" aria-pressed="false">역할 읽기</button></div>
+      <button type="button" id="shuffle">🔀 새로 섞기</button>
+      <button type="button" id="fs">⛶ 전체화면</button>
+    </div>
+  </header>
+
+  <main class="papers">
+    <article class="paper p" data-k="p"><div class="team">🎤 Potter 팀 차례!</div><div class="sheet">
+      <span class="from">✉️ From Ms. Potter</span>
+      <svg class="stamp" viewBox="0 0 96 116" aria-hidden="true"><rect x="2" y="2" width="92" height="112" rx="4" fill="#fff" stroke="#d9cfc0" stroke-width="2" stroke-dasharray="5 4"/><rect x="10" y="10" width="76" height="96" fill="#fde3dd"/><ellipse cx="50" cy="78" rx="22" ry="17" fill="#fff"/><circle cx="48" cy="56" r="13" fill="#fff"/><ellipse cx="42" cy="32" rx="5" ry="15" fill="#fff"/><ellipse cx="54" cy="32" rx="5" ry="15" fill="#fff"/><ellipse cx="42" cy="33" rx="2" ry="10" fill="#f3b3a8"/><ellipse cx="54" cy="33" rx="2" ry="10" fill="#f3b3a8"/><circle cx="44" cy="55" r="1.8" fill="#2a2320"/><circle cx="71" cy="82" r="5" fill="#fff"/><text x="48" y="102" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="10" fill="#e5604f">WINTER</text></svg>
+      <div class="body" id="bp"></div>
+    </div></article>
+    <article class="paper n" data-k="n"><div class="team">🎤 Noel 팀 차례!</div><div class="sheet">
+      <span class="from">✉️ From Noel</span>
+      <svg class="stamp" viewBox="0 0 96 116" aria-hidden="true"><rect x="2" y="2" width="92" height="112" rx="4" fill="#fff" stroke="#d9cfc0" stroke-width="2" stroke-dasharray="5 4"/><rect x="10" y="10" width="76" height="96" fill="#d6f2ea"/><path d="M20 40 L48 46 L48 84 L20 78 Z" fill="#fff" stroke="#22a58a" stroke-width="2"/><path d="M76 40 L48 46 L48 84 L76 78 Z" fill="#fff" stroke="#22a58a" stroke-width="2"/><path d="M26 52 L42 55 M26 60 L42 63 M26 68 L42 71 M54 55 L70 52 M54 63 L70 60" stroke="#9fd8c8" stroke-width="2"/><circle cx="66" cy="26" r="6" fill="#ffd23f"/><text x="48" y="102" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="10" fill="#22a58a">BOOKS</text></svg>
+      <div class="body" id="bn"></div>
+    </div></article>
+  </main>
+
+  <footer class="bottom">
+    <button type="button" id="prev" aria-label="이전 단계">◀</button>
+    <button type="button" class="big" id="next">❄ 눈 내리기 ▶</button>
+    <button type="button" id="peek">👀 누르고 있으면 정답</button>
+  </footer>
+  <div class="keys">Space 다음 · ← 이전 · H 정답 · Tab 차례 바꾸기</div>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const POTTER = ["Dear Noel,","","How are you?","Are you okay now?","","Winter is coming.","What will you do this winter?","I will write a story for you.","It’s about four little rabbits.","And I will draw pictures, too.","","Do you want to read my story?","It will be fun.","","Love,","Potter"];
+const NOEL = ["Dear Ms. Potter,","","Thank you for your letter.","I was sick, but I’m better now.","","I will stay home this winter.","I like reading books.","I want to read your story.","","Have a nice day!","","Love,","Noel"];
+const STEPS = [0, .2, .4, .6, .8, 1];
+const MSG = ["편지를 다 함께 소리 내어 읽어요","눈이 내려 단어가 조금 사라졌어요!","빈칸도 빼먹지 말고 읽어요!","절반이 넘게 눈에 덮였어요!","거의 다 덮였어요. 기억을 떠올려요!","단어가 모두 사라졌어요! 기억으로 읽어요"];
+
+let idx = 0;
+const tok = l => l.replace(/[A-Za-z’']+/g, w => `<span class="w" data-i="${idx++}">${w}</span>`);
+const KO_P = ["Noel에게,","","어떻게 지내니?","이제 괜찮니?","","겨울이 다가오고 있어.","이번 겨울에 무엇을 할 거니?","나는 너를 위해 이야기를 쓸 거야.","네 마리의 작은 토끼들에 관한 이야기야.","그리고 나는 그림도 그릴 거야.","","내 이야기를 읽고 싶니?","재미있을 거야.","","사랑을 담아,","Potter가"];
+const KO_N = ["Potter 아주머니께,","","편지 감사합니다.","저는 아팠는데, 이제 나아졌어요.","","저는 이번 겨울에는 집에 있을 거예요.","저는 책 읽는 걸 좋아해요.","아주머니의 이야기를 읽고 싶어요.","","좋은 하루 보내세요!","","사랑을 담아,","Noel 드림"];
+const build = (lines, ko) => lines.map((l, i) => l === "" ? '<div class="gap"></div>' : `<div class="ln"><span class="tx">${tok(l)}</span><button type="button" class="hb" aria-pressed="false" aria-label="누르고 있으면 해석">💡</button><span class="ko" hidden>${ko[i]}</span></div>`).join("");
+$("bp").innerHTML = build(POTTER, KO_P);
+$("bn").innerHTML = build(NOEL, KO_N);
+const BASE = 31;
+function fitBody(){
+  document.querySelectorAll(".body").forEach(b => {
+    const sh = b.closest(".sheet");
+    let f = BASE; b.style.fontSize = f + "px";
+    while (sh.scrollHeight > sh.clientHeight + 1 && f > 16){ f--; b.style.fontSize = f + "px"; }
+  });
+}
+function closeHints(){
+  document.querySelectorAll(".hb").forEach(h => h.setAttribute("aria-pressed", "false"));
+  document.querySelectorAll(".ko").forEach(k => k.hidden = true);
+  document.querySelectorAll(".w.shown").forEach(w => w.classList.remove("shown"));
+  fitBody();
+}
+// Translation shows only while the bulb is held down.
+document.querySelectorAll(".hb").forEach(h => {
+  const ko = h.nextElementSibling;
+  const show = on => { if (ko.hidden === !on) return; ko.hidden = !on; h.setAttribute("aria-pressed", on ? "true" : "false"); fitBody(); };
+  h.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { h.setPointerCapture(e.pointerId); } catch(_){} show(true); });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(t => h.addEventListener(t, () => show(false)));
+  h.addEventListener("click", e => e.stopPropagation());
+  h.addEventListener("contextmenu", e => e.preventDefault());
+});
+
+const words = [...document.querySelectorAll(".w")];
+const TOTAL = words.length;
+// Tap a snowflake to uncover that word (tap again to cover it).
+words.forEach(w => w.addEventListener("click", e => { if (!w.classList.contains("hid")) return; e.stopPropagation(); w.classList.toggle("shown"); }));
+
+const shuffle = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// Level 1 always covers Noel's key words; "I" only starts disappearing after Level 2; articles are never covered.
+const FIRST = words.filter(el => el.closest("#bn") && /^(reading|read)$/.test(el.textContent)).map(el => +el.dataset.i);
+const LATE = words.filter(el => /^I$/.test(el.textContent)).map(el => +el.dataset.i);
+const KEEP = words.filter(el => /^(a|an|the)$/i.test(el.textContent)).map(el => +el.dataset.i);
+const HIDEABLE = TOTAL - KEEP.length;
+function makeOrder(){
+  const rest = shuffle(TOTAL).filter(i => !FIRST.includes(i) && !LATE.includes(i) && !KEEP.includes(i));
+  const cut = Math.round(STEPS[2] * HIDEABLE) - FIRST.length;
+  LATE.forEach(i => rest.splice(cut + Math.floor(Math.random() * (rest.length - cut + 1)), 0, i));
+  return [...FIRST, ...rest];
+}
+const init = window.claude?.hot?.data ?? {};
+const S = { level: init.level ?? 0, mode: "all", spot: init.spot ?? "p", order: Array.isArray(init.order) && init.order.length === HIDEABLE ? init.order : makeOrder() };
+try { const m = localStorage.getItem("dletter.mode"); if (m === "role" || m === "all") S.mode = m; } catch(e){}
+if (init.mode) S.mode = init.mode;
+window.claude?.hot?.snapshot?.(() => ({ level:S.level, mode:S.mode, spot:S.spot, order:S.order }));
+
+function render(fresh){
+  const count = Math.round(STEPS[S.level] * HIDEABLE);
+  const rank = new Map(S.order.map((w, r) => [w, r]));
+  words.forEach(el => {
+    const hid = rank.get(+el.dataset.i) < count;
+    const was = el.classList.contains("hid");
+    el.classList.toggle("hid", hid);
+    if (fresh && hid && !was){ el.classList.remove("fall"); void el.offsetWidth; el.classList.add("fall"); }
+  });
+  $("pips").innerHTML = `<span>Level</span>` + STEPS.map((_, i) => `<span class="pip ${i <= S.level && i > 0 ? "on" : ""}">${i === 0 ? "✉" : "❄"}</span>`).join("");
+  $("msg").textContent = S.mode === "role" && S.level === 0 ? "편지를 누르거나 Tab으로 읽을 팀을 바꿔요" : MSG[S.level];
+  $("next").textContent = S.level === STEPS.length - 1 ? "🔄 처음부터" : "❄ 눈 내리기 ▶";
+  $("prev").disabled = S.level === 0;
+  $("prev").style.opacity = S.level === 0 ? .35 : 1;
+  $("stage").classList.toggle("role", S.mode === "role");
+  document.querySelectorAll(".paper").forEach(p => { p.classList.toggle("spot", p.dataset.k === S.spot); p.classList.toggle("dim", p.dataset.k !== S.spot); });
+  document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mode));
+}
+
+let ac;
+function chime(up){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = up ? [988, 1319, 1568] : [784, 659];
+    notes.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f;
+      const t = ac.currentTime + i * .07; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3); });
+  } catch(e){}
+}
+
+function next(){
+  closeHints();
+  if (S.level === STEPS.length - 1){ S.level = 0; S.order = makeOrder(); render(false); chime(false); return; }
+  S.level++; render(true); chime(true);
+}
+function prev(){ if (S.level > 0){ closeHints(); S.level--; render(false); chime(false); } }
+function swapSpot(){ if (S.mode !== "role") return; S.spot = S.spot === "p" ? "n" : "p"; render(false); }
+
+$("next").onclick = next;
+$("prev").onclick = prev;
+$("shuffle").onclick = () => { closeHints(); S.order = makeOrder(); render(true); };
+document.querySelectorAll("#mode button").forEach(b => b.onclick = () => { S.mode = b.dataset.m; try { localStorage.setItem("dletter.mode", S.mode); } catch(e){} render(false); });
+document.querySelectorAll(".paper").forEach(p => p.onclick = () => { if (S.mode === "role"){ S.spot = p.dataset.k; render(false); } });
+const peekOn = () => $("stage").classList.add("peek"), peekOff = () => $("stage").classList.remove("peek");
+$("peek").addEventListener("pointerdown", e => { e.preventDefault(); peekOn(); });
+["pointerup","pointerleave","pointercancel"].forEach(t => $("peek").addEventListener(t, peekOff));
+$("fs").onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch(e){} };
+
+document.addEventListener("keydown", e => {
+  if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter"){ e.preventDefault(); if (!e.repeat) next(); }
+  else if (e.key === "ArrowLeft" || e.key === "Backspace"){ e.preventDefault(); prev(); }
+  else if (e.key === "h" || e.key === "H" || e.key === "ㅗ"){ peekOn(); }
+  else if (e.key === "Tab"){ e.preventDefault(); swapSpot(); }
+});
+document.addEventListener("keyup", e => { if (e.key === "h" || e.key === "H" || e.key === "ㅗ") peekOff(); });
+
+function fit(){
+  const st = $("stage"), vw = innerWidth, vh = innerHeight;
+  if (vw / vh > 16/9){ const k = vh / 900; st.style.width = Math.round(vw / k) + "px"; st.style.top = "0px"; st.style.transform = `scale(${k})`; }
+  else { const k = vw / 1600; st.style.width = "1600px"; st.style.top = Math.round((vh - 900 * k) / 2) + "px"; st.style.transform = `scale(${k})`; }
+  sizeSnow();
+}
+const cv = $("snow"), cx = cv.getContext("2d");
+let flakes = [];
+function sizeSnow(){ cv.width = $("stage").offsetWidth; cv.height = 900; flakes = Array.from({length: 90}, () => ({ x: Math.random() * cv.width, y: Math.random() * 900, r: 1 + Math.random() * 3, v: .3 + Math.random() * .8, d: Math.random() * 6 })); }
+function tick(t){
+  cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = "#ffffffb0";
+  flakes.forEach(f => { f.y += f.v; f.x += Math.sin(t / 1400 + f.d) * .3; if (f.y > 905){ f.y = -5; f.x = Math.random() * cv.width; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); });
+  requestAnimationFrame(tick);
+}
+addEventListener("resize", fit);
+fit(); render(false);
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
+}
+</script>
+</body></html>

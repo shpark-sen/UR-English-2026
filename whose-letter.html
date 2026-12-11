@@ -1,0 +1,264 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Whose Letter?</title><meta name="claude:search" content="A whole-class reading quiz for projectors: one sentence from two textbook letters appears on an airmail card, a volunteer reads it aloud and picks whether the older letter writer or the child wrote it. After each answer a voice mission asks the reader to reread it in that character's voice, and two mailboxes collect the sorted letters. Like a sorting or who-said-it quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@800;900&display=swap"><style>
+/* VOICE classroom quiz for 5th graders, projected
+   IDEA a winter post office: each sentence is a letter card, the class sorts it into Ms. Potter's or Noel's mailbox
+   PICTURE the big airmail sentence card in the middle with the two letter writers drawn large on either side
+   COLOUR ink-blue night sky, cream card, coral for Potter, teal for Noel, yellow action
+   TYPE Jua for Korean UI + Nunito 900 for the English sentence
+   LAYOUT fixed 1600x900 stage scaled to the screen; card top centre, characters left and right as answer buttons, feedback and next button bottom centre */
+:root{color-scheme:dark;--sky1:#0a1a36;--sky2:#17345f;--paper:#fffaf0;--ink:#2a2320;--potter:#e5604f;--noel:#22a58a;--yel:#ffd23f;--line:#ffffff2e;--kr:"Jua",system-ui,sans-serif;--en:"Nunito",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--sky1);color:#fff;font-family:var(--kr);overflow:hidden}
+#fit{position:fixed;inset:0;overflow:hidden;background:var(--sky1)}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:clip;background:radial-gradient(120% 90% at 50% 110%,var(--sky2),var(--sky1) 70%)}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hill{position:absolute;left:-10%;right:-10%;bottom:-330px;height:420px;border-radius:50%;background:#e9f3ff}
+.top{position:absolute;left:32px;right:32px;top:18px;display:flex;align-items:center;justify-content:space-between;gap:20px;z-index:3}
+.brand .tag{font:900 15px/1 var(--en);letter-spacing:.06em;color:var(--yel)}
+.brand h1{margin:6px 0 0;font:900 46px/1 var(--en);letter-spacing:-.02em}
+.brand h1 b{color:#9fd0ff}
+.prog{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dots{display:flex;gap:7px}
+.dot{width:18px;height:18px;border-radius:50%;background:#ffffff1c;border:2px solid var(--line)}
+.dot.ok{background:#7be0a0;border-color:#7be0a0}
+.dot.no{background:#ff8a7a;border-color:#ff8a7a}
+.dot.now{border-color:var(--yel);box-shadow:0 0 0 3px #ffd23f55}
+.count{font-size:22px;color:#dbe8f8}
+.tools{display:flex;gap:10px}
+button{font-family:var(--kr);cursor:pointer;border:0}
+.tools button{font-size:20px;padding:10px 16px;border-radius:14px;background:#ffffff14;color:#e9f1fb;border:2px solid var(--line)}
+.tools button:hover{background:#ffffff26}
+.card{position:absolute;left:50%;top:128px;width:1080px;transform:translateX(-50%);padding:12px;border-radius:20px;background:repeating-linear-gradient(-45deg,#e5604f 0 16px,#fff 16px 30px,#2f5da8 30px 46px,#fff 46px 60px);z-index:2;transition:transform .45s cubic-bezier(.5,-.3,.6,1.3),opacity .45s}
+.card .in{background:var(--paper);color:var(--ink);border-radius:12px;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px 50px;text-align:center}
+.card .lab{font-size:24px;color:#8a7d70}
+.card .sent{font:900 64px/1.15 var(--en);letter-spacing:-.01em}
+.card.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(calc(-50% - 16px))}40%{transform:translateX(calc(-50% + 14px))}60%{transform:translateX(calc(-50% - 10px))}80%{transform:translateX(calc(-50% + 6px))}}
+.card.toP{transform:translate(calc(-50% - 520px),300px) scale(.2) rotate(-14deg);opacity:0}
+.card.toN{transform:translate(calc(-50% + 520px),300px) scale(.2) rotate(14deg);opacity:0}
+.who{position:absolute;top:400px;width:330px;height:440px;border-radius:30px;background:#ffffff10;border:3px solid var(--line);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 16px 20px;z-index:2;transition:transform .15s,background .2s,border-color .2s}
+.who.p{left:max(40px,calc(50% - 760px))}
+.who.n{right:max(40px,calc(50% - 760px))}
+.who svg{width:250px;height:250px}
+.who .nm{font:900 40px/1 var(--en);margin-top:6px}
+.who .key{font-size:19px;color:#b9cce6;margin-top:8px}
+.who .box{position:absolute;top:16px;right:18px;font-size:22px;padding:6px 12px;border-radius:999px;background:#0006}
+.who:hover:not(:disabled){transform:translateY(-6px)}
+.who.p:hover:not(:disabled){border-color:var(--potter);background:#e5604f22}
+.who.n:hover:not(:disabled){border-color:var(--noel);background:#22a58a22}
+.who.right.p{border-color:var(--potter);background:#e5604f40}
+.who.right.n{border-color:var(--noel);background:#22a58a40}
+.who:disabled{cursor:default}
+.who.fade{opacity:.4}
+.box.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.5)}}
+.center{position:absolute;left:50%;top:430px;width:760px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;z-index:3}
+.steps{display:flex;flex-direction:column;gap:12px;font-size:32px}
+.steps span{background:#ffffff14;border:2px solid var(--line);border-radius:18px;padding:12px 26px}
+.verdict{font-size:44px}
+.verdict.ok{color:#7be0a0}
+.verdict.no{color:#ff9d8f}
+.why{font-size:27px;color:#e6eef9}
+.mission{font-size:31px;background:var(--yel);color:#2a2320;border-radius:20px;padding:16px 26px;line-height:1.35}
+.nextb{font-size:32px;padding:14px 42px;border-radius:18px;background:#fff;color:#14305a;box-shadow:0 6px 0 #9fb6d6}
+.nextb:active{transform:translateY(3px);box-shadow:0 3px 0 #9fb6d6}
+.end{position:absolute;inset:0;z-index:6;background:#071530f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.end h2{margin:0;font-size:70px;color:var(--yel)}
+.end p{margin:0;font-size:34px}
+.end .nextb{background:var(--yel);color:#2a2320;box-shadow:0 6px 0 #c99a12}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.card,.card.shake,.box.pop{animation:none;transition:none}#snow{display:none}}
+</style></head><body>
+
+<div id="fit"><div id="stage">
+  <canvas id="snow"></canvas>
+  <div class="hill"></div>
+  <header class="top">
+    <div class="brand"><span class="tag">LESSON 12 · 4차시 LET’S READ</span><h1>Whose <b>Letter?</b></h1></div>
+    <div class="prog"><div class="dots" id="dots"></div><div class="count" id="count"></div></div>
+    <div class="tools"><button type="button" id="restart">🔀 처음부터</button><button type="button" id="fs">⛶ 전체화면</button></div>
+  </header>
+
+  <div class="card" id="card"><div class="in"><div class="lab" id="lab">✉️ 이 문장은 누구의 편지에 있을까요?</div><div class="sent" id="sent"></div></div></div>
+
+  <button type="button" class="who p" id="bp" data-k="p" aria-label="Ms. Potter의 편지">
+    <span class="box" id="cp">📮 0</span>
+    <svg viewBox="0 0 250 250" aria-hidden="true">
+      <circle cx="125" cy="44" r="21" fill="#8a4628"/><path d="M110 40 Q125 30 140 40" stroke="#a85a36" stroke-width="3" fill="none"/>
+      <path d="M52 250 C52 186 80 162 125 162 C170 162 198 186 198 250 Z" fill="#fbf3e4"/>
+      <ellipse cx="72" cy="194" rx="25" ry="30" fill="#fbf3e4" stroke="#e6d4b8" stroke-width="3"/><ellipse cx="178" cy="194" rx="25" ry="30" fill="#fbf3e4" stroke="#e6d4b8" stroke-width="3"/>
+      <path d="M100 178 Q125 196 150 178 M104 196 Q125 212 146 196" stroke="#e6d4b8" stroke-width="3" fill="none"/>
+      <circle cx="125" cy="214" r="3" fill="#d9c4a2"/><circle cx="125" cy="228" r="3" fill="#d9c4a2"/>
+      <path d="M58 232 H192 L196 250 H54 Z" fill="#b5302b"/>
+      <rect x="112" y="140" width="26" height="24" fill="#f4c7a6"/>
+      <path d="M106 160 Q125 172 144 160 L146 170 Q125 182 104 170 Z" fill="#fbf3e4" stroke="#e6d4b8" stroke-width="2.5"/>
+      <ellipse cx="125" cy="102" rx="43" ry="49" fill="#f8d6b8"/>
+      <path d="M80 106 C72 66 98 50 125 50 C152 50 178 66 170 106 C166 90 158 80 146 74 C140 70 132 68 125 72 C118 68 110 70 104 74 C92 80 84 90 80 106 Z" fill="#8a4628"/>
+      <ellipse cx="82" cy="92" rx="10" ry="18" fill="#8a4628"/><ellipse cx="168" cy="92" rx="10" ry="18" fill="#8a4628"/>
+      <path d="M125 54 V72" stroke="#6f361e" stroke-width="2.5"/>
+      <path d="M99 93 Q108 88 117 92 M133 92 Q142 88 151 93" stroke="#6a3c28" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="108" cy="106" rx="5" ry="6.5" fill="#2a2320"/><ellipse cx="142" cy="106" rx="5" ry="6.5" fill="#2a2320"/>
+      <circle cx="110" cy="104" r="1.8" fill="#fff"/><circle cx="144" cy="104" r="1.8" fill="#fff"/>
+      <path d="M112 128 Q125 138 138 128" stroke="#c8584a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="94" cy="122" r="7" fill="#f3a99b" opacity=".7"/><circle cx="156" cy="122" r="7" fill="#f3a99b" opacity=".7"/>
+      <path d="M196 176 L172 244" stroke="#6b4a2e" stroke-width="5" stroke-linecap="round"/><path d="M196 176 C214 160 220 150 222 138 C208 146 198 158 196 176 Z" fill="#f2efe8" stroke="#cfc6b6" stroke-width="2"/>
+    </svg>
+    <span class="nm">Ms. Potter</span><span class="key">← 또는 1</span>
+  </button>
+  <button type="button" class="who n" id="bn" data-k="n" aria-label="Noel의 편지">
+    <span class="box" id="cn">📮 0</span>
+    <svg viewBox="0 0 250 250" aria-hidden="true">
+      <path d="M55 250 C55 188 84 166 125 166 C166 166 195 188 195 250 Z" fill="#a9cdea"/>
+      <path d="M104 166 L125 196 L146 166" fill="#d8eaf7" stroke="#6f9fca" stroke-width="3"/>
+      <path d="M125 196 V250" stroke="#6f9fca" stroke-width="3"/><circle cx="131" cy="212" r="3" fill="#6f9fca"/><circle cx="131" cy="232" r="3" fill="#6f9fca"/>
+      <rect x="112" y="146" width="26" height="22" fill="#f1c39c"/>
+      <ellipse cx="125" cy="104" rx="49" ry="53" fill="#f6d2ae"/>
+      <path d="M74 106 C66 58 96 42 126 42 C158 42 186 60 176 106 C172 92 166 84 158 80 C160 88 154 92 146 82 C140 90 128 92 122 82 C114 92 100 92 96 82 C88 88 80 94 74 106 Z" fill="#e9c35e"/>
+      <path d="M118 44 C112 34 120 28 128 32 M134 42 C138 32 148 32 150 38" stroke="#e9c35e" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M98 66 C110 58 126 56 140 60" stroke="#f6dc8e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="106" cy="108" r="6" fill="#2a2320"/><circle cx="144" cy="108" r="6" fill="#2a2320"/><circle cx="108" cy="106" r="2" fill="#fff"/><circle cx="146" cy="106" r="2" fill="#fff"/>
+      <path d="M112 132 Q125 144 138 132" stroke="#a64a3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="90" cy="126" r="8" fill="#f3a99b" opacity=".7"/><circle cx="160" cy="126" r="8" fill="#f3a99b" opacity=".7"/>
+      <path d="M40 250 C60 222 100 214 125 220 C150 214 190 222 210 250 Z" fill="#f29bb3"/><path d="M70 236 Q125 222 180 236" stroke="#fbc8d6" stroke-width="4" fill="none"/>
+      <g transform="rotate(-8 125 205)"><rect x="92" y="184" width="66" height="46" rx="3" fill="#fff" stroke="#d6cfc2" stroke-width="2"/><path d="M100 196 H148 M100 206 H150 M100 216 H136" stroke="#b9c7d8" stroke-width="3" stroke-linecap="round"/></g>
+    </svg>
+    <span class="nm">Noel</span><span class="key">→ 또는 2</span>
+  </button>
+
+  <div class="center" id="center"></div>
+  <div class="end" id="end" hidden></div>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const DATA = [
+  {s:"How are you?", k:"p"},
+  {s:"Are you okay now?", k:"p"},
+  {s:"Winter is coming.", k:"p"},
+  {s:"What will you do this winter?", k:"p"},
+  {s:"I will write a story for you.", k:"p"},
+  {s:"It’s about four little rabbits.", k:"p"},
+  {s:"And I will draw pictures, too.", k:"p"},
+  {s:"Do you want to read my story?", k:"p"},
+  {s:"It will be fun.", k:"p"},
+  {s:"Thank you for your letter.", k:"n"},
+  {s:"I was sick, but I’m better now.", k:"n"},
+  {s:"I will stay home this winter.", k:"n"},
+  {s:"I like reading books.", k:"n"},
+  {s:"I want to read your story.", k:"n"},
+  {s:"Have a nice day!", k:"n"},
+];
+const NAME = {p:"Ms. Potter", n:"Noel"};
+const VOICE = {
+  p:["다정한 아주머니 목소리로","천천히, 또박또박","따뜻하게 미소 지으며","이야기를 들려주듯이"],
+  n:["씩씩한 어린이 목소리로","신나는 목소리로","작은 목소리로 수줍게","힘차게 또박또박"],
+};
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+const init = window.claude?.hot?.data ?? {};
+let S = init.order ? init : fresh();
+function fresh(){ return { order: shuffle(DATA.map((_, i) => i)), i: 0, res: [], phase: "ask", got: {p:0, n:0} }; }
+window.claude?.hot?.snapshot?.(() => S);
+
+let ac;
+function tone(ok){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const ns = ok ? [784, 988, 1319] : [330, 262];
+    ns.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? "triangle" : "square"; o.frequency.value = f;
+      const t = ac.currentTime + i * .09; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(ok ? .14 : .06, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .28);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3); });
+  } catch(e){}
+}
+
+function render(){
+  const item = DATA[S.order[S.i]];
+  $("dots").innerHTML = S.order.map((_, j) => `<span class="dot ${S.res[j] === true ? "ok" : S.res[j] === false ? "no" : ""} ${j === S.i && S.phase !== "end" ? "now" : ""}"></span>`).join("");
+  const right = S.res.filter(Boolean).length;
+  $("count").textContent = `${Math.min(S.i + 1, DATA.length)} / ${DATA.length} · 맞힌 문장 ${right}개`;
+  $("cp").textContent = `📮 ${S.got.p}`; $("cn").textContent = `📮 ${S.got.n}`;
+  const card = $("card");
+  card.classList.remove("toP", "toN");
+  $("sent").textContent = item ? item.s : "";
+  const asking = S.phase === "ask";
+  $("lab").textContent = asking ? "✉️ 이 문장은 누구의 편지에 있을까요?" : `✉️ ${NAME[item.k]}의 편지`;
+  ["p","n"].forEach(k => { const b = $(k === "p" ? "bp" : "bn"); b.disabled = !asking; b.classList.toggle("right", !asking && item && item.k === k); b.classList.toggle("fade", !asking && item && item.k !== k); });
+  if (asking){
+    $("center").innerHTML = `<div class="steps"><span>① 소리 내어 읽어요</span><span>② 누구의 편지인지 골라요</span></div>`;
+  } else if (S.phase === "shown"){
+    const ok = S.res[S.i];
+    const v = S.voice;
+    $("center").innerHTML = `<div class="verdict ${ok ? "ok" : "no"}">${ok ? "⭕ 정답이에요!" : "❌ 아쉬워요!"}</div>
+      <div class="why">이 문장은 <b>${NAME[item.k]}</b>의 편지에 있어요.</div>
+      <div class="mission">🎤 ${NAME[item.k]}가 되어<br>${v} 다시 읽어 봐요!</div>
+      <button type="button" class="nextb" id="nextb">${S.i === DATA.length - 1 ? "결과 보기 ▶" : "다음 문장 ▶"}</button>`;
+    $("nextb").onclick = next;
+  }
+  const end = $("end");
+  end.hidden = S.phase !== "end";
+  if (S.phase === "end"){
+    end.innerHTML = `<h2>📬 편지 정리 끝!</h2><p>${DATA.length}문장 중 <b style="color:#7be0a0">${right}개</b>를 맞혔어요.</p>
+      <p style="font-size:26px;color:#cfe0f5">Ms. Potter 편지 ${S.got.p}장 · Noel 편지 ${S.got.n}장</p>
+      <button type="button" class="nextb" id="again">🔀 다시 하기</button>`;
+    $("again").onclick = restart;
+  }
+}
+
+function choose(k){
+  if (S.phase !== "ask") return;
+  const item = DATA[S.order[S.i]];
+  const ok = item.k === k;
+  S.res[S.i] = ok; S.got[item.k]++; S.phase = "shown"; S.voice = pick(VOICE[item.k]);
+  tone(ok);
+  if (!ok){ const c = $("card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
+  render();
+  const box = $(item.k === "p" ? "cp" : "cn"); box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+}
+function next(){
+  if (S.phase !== "shown") return;
+  const item = DATA[S.order[S.i]];
+  $("card").classList.add(item.k === "p" ? "toP" : "toN");
+  setTimeout(() => {
+    if (S.i === DATA.length - 1){ S.phase = "end"; }
+    else { S.i++; S.phase = "ask"; }
+    render();
+  }, 420);
+}
+function restart(){ S = fresh(); render(); }
+
+$("bp").onclick = () => choose("p");
+$("bn").onclick = () => choose("n");
+$("restart").onclick = restart;
+$("fs").onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch(e){} };
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "1"){ e.preventDefault(); choose("p"); }
+  else if (e.key === "ArrowRight" || e.key === "2"){ e.preventDefault(); choose("n"); }
+  else if (e.key === " " || e.key === "Enter"){ e.preventDefault(); if (e.repeat) return; if (S.phase === "shown") next(); else if (S.phase === "end") restart(); }
+});
+
+function fit(){
+  const st = $("stage"), vw = innerWidth, vh = innerHeight;
+  if (vw / vh > 16/9){ const k = vh / 900; st.style.width = Math.round(vw / k) + "px"; st.style.top = "0px"; st.style.transform = `scale(${k})`; }
+  else { const k = vw / 1600; st.style.width = "1600px"; st.style.top = Math.round((vh - 900 * k) / 2) + "px"; st.style.transform = `scale(${k})`; }
+  sizeSnow();
+}
+const cv = $("snow"), cx = cv.getContext("2d");
+let flakes = [];
+function sizeSnow(){ cv.width = $("stage").offsetWidth; cv.height = 900; flakes = Array.from({length: 80}, () => ({ x: Math.random() * cv.width, y: Math.random() * 900, r: 1 + Math.random() * 3, v: .3 + Math.random() * .8, d: Math.random() * 6 })); }
+function tick(t){
+  cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = "#ffffffa8";
+  flakes.forEach(f => { f.y += f.v; f.x += Math.sin(t / 1400 + f.d) * .3; if (f.y > 905){ f.y = -5; f.x = Math.random() * cv.width; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); });
+  requestAnimationFrame(tick);
+}
+addEventListener("resize", fit);
+fit(); render();
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(tick);
+}
+</script>
+</body></html>
