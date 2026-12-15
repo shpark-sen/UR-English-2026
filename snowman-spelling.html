@@ -1,0 +1,214 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12단원 단어 익히기 - Snowman Spelling</title><meta name="claude:search" content="A solo spelling review game for a grade 5 English unit: a textbook sentence with one missing word and its full Korean translation appear, and the player types the word on the keyboard, so it doubles as English typing practice. Each correct word adds a piece to a snowman until all twelve words build the whole snowman. Includes a button that reads the whole sentence aloud, a next-letter hint and a finish time, like a spelling bee or word builder game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@800;900&display=swap"><style>
+:root{color-scheme:light dark;--bg:light-dark(#dcecff,#0b1830);--sky:light-dark(#bcdcff,#132a52);--card:light-dark(#ffffff,#16284d);--ink:light-dark(#1d2b4a,#eaf2ff);--mute:light-dark(#5f6f8f,#a9b8d6);--line:light-dark(#cfe0f5,#2b3f6d);--ice:light-dark(#2f80ed,#7fb5ff);--ice2:light-dark(#e6f2ff,#1d3360);--red:#e5484d;--ok:light-dark(#1f9d6b,#5fd3a3);--kr:"Jua","Malgun Gothic",sans-serif;--en:"Nunito","Segoe UI",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--kr);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:16px 28px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tag{font:900 13px/1 var(--en);letter-spacing:.04em;color:var(--ice)}
+h1{margin:4px 0 0;font:900 clamp(28px,4vw,42px)/1.05 var(--en);letter-spacing:-.02em}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 14px;font-size:17px;white-space:nowrap}
+.stat b{font:900 19px var(--en);color:var(--ice)}
+.game{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:stretch}
+.scene{background:linear-gradient(var(--sky),var(--bg));border:2px solid var(--line);border-radius:24px;position:relative;overflow:hidden;min-height:440px;display:flex;flex-direction:column}
+.scene svg{flex:1;width:100%;height:100%;display:block}
+.part{opacity:0;transform:translateY(-14px);transition:opacity .45s,transform .45s;transform-box:fill-box}
+.part.on{opacity:1;transform:none}
+.cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:18px;color:#1d2b4a}
+.play{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;gap:16px;align-items:center}
+.emo{flex:none;width:96px;height:96px;border-radius:22px;background:var(--ice2);display:grid;place-items:center;font-size:58px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.qlab{font-size:15px;color:var(--mute);margin-bottom:4px}
+.mean{font-size:28px;line-height:1.3}
+.ex{font:800 24px/1.4 var(--en);color:var(--ink);margin-top:8px}
+.ex u{text-decoration:none;border-bottom:3px solid var(--ice);padding:0 .6em}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tool{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-size:17px;min-height:44px}
+.tool:hover{border-color:var(--ice)}
+.slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:68px;padding:6px 0}
+.slot{width:54px;height:64px;border-radius:12px;border:3px dashed var(--line);display:grid;place-items:center;font:900 34px var(--en);text-transform:lowercase}
+.slot.f{border-style:solid;border-color:var(--ice);background:var(--ice2)}
+.slot.h{border-color:#f2a33a;background:light-dark(#fff4df,#3a2c12)}
+.slot.x{border-style:solid;border-color:var(--red);background:light-dark(#ffe9ea,#3d1a1c);color:var(--red)}
+.typein{align-self:center;width:min(100%,420px);border:3px solid var(--ice);border-radius:16px;padding:12px 16px;font:900 30px var(--en);text-align:center;letter-spacing:.08em;background:var(--card);color:var(--ink)}
+.typein:focus{outline:none;box-shadow:0 0 0 4px light-dark(#cfe3ff,#24407a)}
+.typein::placeholder{font:18px var(--kr);letter-spacing:0;color:var(--mute)}
+.typein.bad{animation:shake .35s;border-color:var(--red)}
+.slots.win .slot{border-color:var(--ok);background:light-dark(#e3f7ee,#123a2a)}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tile{width:62px;height:62px;border:0;border-radius:14px;background:linear-gradient(160deg,#ffffff,#cfe6ff);box-shadow:0 5px 0 #8fb8e6,inset 0 0 0 2px #ffffffaa;font:900 32px var(--en);color:#1d2b4a;transition:transform .1s}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 #8fb8e6}
+.tile.used{visibility:hidden}
+.tile.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.msg{text-align:center;font-size:20px;min-height:30px}
+.msg.ok{color:var(--ok)}
+.next{align-self:center;border:0;border-radius:16px;padding:12px 34px;background:var(--red);color:#fff;font-size:22px;box-shadow:0 5px 0 #a8282c}
+.end{position:fixed;inset:0;background:#06122ad0;display:grid;place-items:center;z-index:5;padding:16px}
+.endbox{background:var(--card);border-radius:28px;padding:28px;text-align:center;max-width:460px;width:100%}
+.endbox h2{margin:0 0 6px;font-size:34px}
+.endbox p{margin:6px 0;font-size:19px}
+.endbox .next{margin-top:14px}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}.scene{min-height:260px}.emo{width:76px;height:76px;font-size:44px}.mean{font-size:24px}.slot{width:44px;height:54px;font-size:28px}.tile{width:54px;height:54px;font-size:28px}}
+@media(prefers-reduced-motion:reduce){.part,.tile{transition:none}.tile.bad{animation:none}}
+</style></head><body>
+
+<div class="wrap">
+  <header class="top">
+    <div><span class="tag">GRADE 5 · LESSON 12 · WORD REVIEW</span><h1>Snowman Spelling</h1></div>
+    <div class="stats"><span class="stat">⛄ <b id="sDone">0</b> / 12</span><span class="stat">⏱ <b id="sTime">0:00</b></span><span class="stat">💡 <b id="sHint">0</b></span><button class="stat" type="button" id="restart">↺ 처음부터</button></div>
+  </header>
+  <div class="game">
+    <div class="scene">
+      <svg viewBox="0 0 300 360" preserveAspectRatio="xMidYMax meet" aria-label="단어를 맞힐 때마다 완성되는 눈사람">
+        <ellipse cx="150" cy="352" rx="170" ry="40" fill="#ffffff"/>
+        <ellipse cx="150" cy="330" rx="70" ry="10" fill="#c9dcf2"/>
+        <g class="part" data-p="0"><circle cx="150" cy="282" r="62" fill="#ffffff"/><path d="M112 318 A62 62 0 0 0 206 300 A70 70 0 0 1 112 318Z" fill="#d6e7fb"/></g>
+        <g class="part" data-p="1"><circle cx="150" cy="190" r="46" fill="#ffffff"/><path d="M122 220 A46 46 0 0 0 192 206 A52 52 0 0 1 122 220Z" fill="#d6e7fb"/></g>
+        <g class="part" data-p="2"><circle cx="150" cy="118" r="34" fill="#ffffff"/><path d="M128 140 A34 34 0 0 0 180 130 A38 38 0 0 1 128 140Z" fill="#d6e7fb"/></g>
+        <g class="part" data-p="3"><circle cx="138" cy="110" r="4.5" fill="#1d2b4a"/></g>
+        <g class="part" data-p="4"><circle cx="162" cy="110" r="4.5" fill="#1d2b4a"/></g>
+        <g class="part" data-p="5"><path d="M150 118 L176 124 L150 126 Z" fill="#f28c28"/></g>
+        <g class="part" data-p="6"><path d="M136 132 Q150 142 164 132" stroke="#1d2b4a" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+        <g class="part" data-p="7"><rect x="122" y="78" width="56" height="8" rx="3" fill="#1d2b4a"/><rect x="130" y="44" width="40" height="38" rx="4" fill="#1d2b4a"/><rect x="130" y="70" width="40" height="7" fill="#e5484d"/></g>
+        <g class="part" data-p="8"><path d="M112 152 Q150 168 188 152 L190 164 Q150 180 110 164 Z" fill="#e5484d"/><path d="M168 162 L176 198 L190 196 L182 160 Z" fill="#e5484d"/><path d="M171 176 H184 M173 186 H186" stroke="#ffd23f" stroke-width="3"/></g>
+        <g class="part" data-p="9"><circle cx="150" cy="182" r="5" fill="#1d2b4a"/><circle cx="150" cy="202" r="5" fill="#1d2b4a"/><circle cx="150" cy="262" r="6" fill="#1d2b4a"/></g>
+        <g class="part" data-p="10"><path d="M106 186 L62 160 M80 171 L70 152 M80 171 L60 176" stroke="#7a4a2a" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+        <g class="part" data-p="11"><path d="M194 186 L238 158 M220 170 L232 150 M220 170 L242 174" stroke="#7a4a2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M236 140 l4 10 10 0 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 0z" fill="#ffd23f"/></g>
+      </svg>
+      <div class="cap" id="cap">단어를 맞히면 눈사람이 한 조각씩 생겨요!</div>
+    </div>
+    <div class="play">
+      <div class="qhead"><div><div class="qlab">뜻을 보고 빈칸에 들어갈 단어를 써요</div><div class="mean" id="mean"></div><div class="ex" id="ex"></div></div></div>
+      <div class="tools"><button class="tool" type="button" id="say">🔊 문장 듣기</button><button class="tool" type="button" id="hint">💡 다음 글자 힌트</button></div>
+      <div class="slots" id="slots"></div>
+      <input class="typein" id="typeIn" type="text" inputmode="latin" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="여기에 영어로 타이핑해요" aria-label="단어 타이핑">
+      <div class="msg" id="msg"></div>
+      <button class="next" type="button" id="next" hidden>다음 단어 ▶</button>
+    </div>
+  </div>
+</div>
+<div class="end" id="end" hidden><div class="endbox"><div style="font-size:64px">⛄🎉</div><h2>눈사람 완성!</h2><p id="endT"></p><p id="endH"></p><button class="next" type="button" id="again">🔀 다시 하기</button></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const WORDS = [
+  {w:"winter", ko:"겨울", e:"⛄", ex:"___ is coming."},
+  {w:"will", ko:"~할 것이다", e:"🔮", ex:"What ___ you do this winter?"},
+  {w:"join", ko:"참가하다", e:"🙋", ex:"I will ___ a ski camp."},
+  {w:"learn", ko:"배우다", e:"📚", ex:"I will ___ Chinese."},
+  {w:"stay", ko:"머무르다", e:"🏠", ex:"I will ___ home."},
+  {w:"trip", ko:"여행", e:"🧳", ex:"I will go on a ___."},
+  {w:"coding", ko:"코딩", e:"💻", ex:"I will take a ___ class."},
+  {w:"bus", ko:"버스", e:"🚌", ex:"Let’s take a ___."},
+  {w:"careful", ko:"조심하는", e:"⚠️", ex:"Be ___!"},
+  {w:"clear", ko:"(눈을) 치우다", e:"🧹", ex:"The robot will ___ the snow."},
+  {w:"dear", ko:"(편지 첫머리) ~에게", e:"💌", ex:"___ Noel,"},
+  {w:"little", ko:"작은", e:"🐇", ex:"It’s about four ___ rabbits."},
+];
+// Whole-sentence translations shown instead of the word's meaning.
+const KT = {
+  winter:"겨울이 다가오고 있어.", will:"너는 이번 겨울에 무엇을 할 거니?", join:"나는 스키 캠프에 참가할 거야.",
+  learn:"나는 중국어를 배울 거야.", stay:"나는 집에 머무를 거야.", trip:"나는 여행을 갈 거야.",
+  coding:"나는 코딩 수업을 들을 거야.", bus:"버스를 타자.", careful:"조심해!",
+  clear:"로봇이 눈을 치울 거야.", dear:"Noel에게,", little:"그건 네 마리의 작은 토끼들에 관한 이야기야."
+};
+const capW = W => W.ex.startsWith("___") ? W.w[0].toUpperCase() + W.w.slice(1) : W.w;
+const fillW = W => W.ex.replace("___", capW(W));
+const EXTRA = "abcdefghijklmnoprstuwy";
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let G;
+function newGame(){ G = { order: shuffle(WORDS.map((_, i) => i)), i: 0, typed: [], used: [], hinted: 0, hints: 0, done: 0, start: Date.now(), end: 0, won: false, tiles: [] }; setWord(); paintParts(); }
+function setWord(){
+  const W = WORDS[G.order[G.i]];
+  const pool = W.w.split("");
+  const extra = shuffle(EXTRA.split("").filter(c => !pool.includes(c))).slice(0, W.w.length > 5 ? 2 : 3);
+  G.typed = ""; G.hintSet = []; G.won = false;
+  $("typeIn").value = ""; $("typeIn").disabled = false;
+  render(); setTimeout(() => { try { $("typeIn").focus(); } catch(e){} }, 50);
+}
+function render(){
+  const W = WORDS[G.order[G.i]]; const T = capW(W);
+  $("mean").textContent = KT[W.w];
+  $("ex").innerHTML = W.ex.replace("___", G.won ? `<u style="color:var(--ok);padding:0 .1em">${capW(W)}</u>` : "<u></u>");
+  $("slots").className = "slots" + (G.won ? " win" : "");
+  const n = Math.max(T.length, G.typed.length);
+  $("slots").innerHTML = Array.from({length: n}, (_, k) => { const c = G.typed[k]; const cls = c === undefined ? "" : c !== T[k] ? "x" : G.hintSet.includes(k) ? "h" : "f"; return `<span class="slot ${cls}">${c || ""}</span>`; }).join("");
+  $("next").hidden = !G.won;
+  $("sDone").textContent = G.done; $("sHint").textContent = G.hints;
+  $("hint").disabled = G.won;
+}
+function onType(){
+  if (G.won) return;
+  const inp = $("typeIn"), raw = inp.value;
+  if (/[ㄱ-ㆎ가-힣]/.test(raw)){ inp.value = raw.replace(/[^A-Za-z]/g, ""); $("msg").className = "msg"; $("msg").textContent = "한/영 키를 눌러 영어로 바꿔요!"; shakeIn(); return; }
+  const v = raw.replace(/[^A-Za-z]/g, ""); if (v !== raw) inp.value = v;
+  const W = WORDS[G.order[G.i]]; const T = capW(W); const prev = G.typed; G.typed = v;
+  G.hintSet = G.hintSet.filter(k => k < v.length && v[k] === T[k]);
+  if (v === T){ win(); return; }
+  const k = v.length - 1;
+  if (v.length > prev.length && k >= 0){
+    if (v[k] !== T[k]){ $("msg").className = "msg"; $("msg").textContent = v[k].toLowerCase() === T[k].toLowerCase() ? "대문자와 소문자를 구분해요! " + (T[k] === T[k].toUpperCase() ? "문장 첫 글자는 대문자로 써요. (Shift + 글자)" : "여기는 소문자로 써요.") : "빨간 글자를 지우고 다시 써 봐요! (⌫ 백스페이스)"; shakeIn(); blip(220, .08); }
+    else { $("msg").textContent = ""; blip(660 + v.length * 40, .05); }
+  } else if (![...v].some((c, j) => c !== T[j])) $("msg").textContent = "";
+  render();
+}
+function shakeIn(){ const i = $("typeIn"); i.classList.remove("bad"); void i.offsetWidth; i.classList.add("bad"); }
+function win(){
+  G.won = true; G.done++;
+  $("msg").className = "msg ok"; $("msg").textContent = `⭕ ${WORDS[G.order[G.i]].w} — 눈사람이 한 조각 생겼어요!`;
+  [784, 988, 1319].forEach((f, i) => setTimeout(() => blip(f, .12), i * 90));
+  $("typeIn").disabled = true; setTimeout(() => { try { $("next").focus(); } catch(e){} }, 30);
+  say(fillW(WORDS[G.order[G.i]]));
+  render(); paintParts();
+  if (G.done === WORDS.length){ G.end = Date.now(); setTimeout(showEnd, 1100); }
+}
+function hint(){
+  if (G.won) return;
+  const W = WORDS[G.order[G.i]]; const T = capW(W);
+  let ok = 0; while (ok < G.typed.length && G.typed[ok] === T[ok]) ok++;
+  if (ok >= T.length) return;
+  G.hints++; G.hintSet.push(ok);
+  $("typeIn").value = T.slice(0, ok + 1);
+  onType(); if (!G.won) G.hintSet.includes(ok) || G.hintSet.push(ok), render();
+  try { $("typeIn").focus(); } catch(e){}
+}
+function next(){ if (!G.won) return; if (G.i < WORDS.length - 1){ G.i++; $("msg").textContent = ""; setWord(); } }
+function paintParts(){ document.querySelectorAll(".part").forEach(p => p.classList.toggle("on", +p.dataset.p < G.done)); $("cap").textContent = G.done === 0 ? "단어를 맞히면 눈사람이 한 조각씩 생겨요!" : G.done === 12 ? "⛄ 완성!" : `눈사람 조각 ${G.done}개`; }
+const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function showEnd(){
+  $("endT").textContent = `걸린 시간 ${fmt(G.end - G.start)}`;
+  $("endH").textContent = G.hints ? `힌트 ${G.hints}번을 썼어요. 다음엔 힌트 없이 도전!` : "힌트 없이 모두 맞혔어요! 최고예요!";
+  $("end").hidden = false;
+}
+setInterval(() => { if (G && !G.end) $("sTime").textContent = fmt(Date.now() - G.start); }, 500);
+
+let ac;
+function blip(f, v){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f; const t = ac.currentTime; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .2); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .22); } catch(e){} }
+let voice = null;
+function pickVoice(){ try { const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)); const sc = v => (/natural/i.test(v.name) ? 10 : 0) + (/google/i.test(v.name) ? 6 : 0) + (/^en[-_]US/i.test(v.lang) ? 2 : 0); voice = vs.sort((a, b) => sc(b) - sc(a))[0] || null; } catch(e){} }
+function say(t){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = "en-US"; u.rate = .85; speechSynthesis.speak(u); } catch(e){} }
+if ("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } else $("say").hidden = true;
+
+const fullSent = () => fillW(WORDS[G.order[G.i]]);
+$("say").onclick = () => say(fullSent());
+$("hint").onclick = hint;
+$("typeIn").addEventListener("input", onType);
+$("next").onclick = next;
+$("restart").onclick = () => { $("end").hidden = true; newGame(); };
+$("again").onclick = () => { $("end").hidden = true; newGame(); };
+document.addEventListener("keydown", e => {
+  if (!G || !$("end").hidden) return;
+  if (e.key === "Enter" && G.won){ e.preventDefault(); next(); }
+});
+newGame();
+}
+</script>
+</body></html>
