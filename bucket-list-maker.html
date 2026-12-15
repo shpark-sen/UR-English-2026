@@ -1,0 +1,479 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Winter Bucket List</title><meta name="claude:search" content="A student writing tool for an English class: a short six-question winter quiz suggests bucket list ideas, students pick three activities, add time and company phrases, and a one-slide winter-themed presentation is built from their sentences. The slide can be listened to with a native voice, shown full screen, and copied as an image to a class board. Like a guided sentence builder or slide maker for kids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nunito:wght@700;800;900&display=swap"><style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf4ff,#0c1830);--card:light-dark(#ffffff,#15254a);--ink:light-dark(#1d2b4a,#e8f0ff);--mute:light-dark(#5f6f8f,#a9b8d6);--line:light-dark(#cfe0f5,#2b3f6d);--ice:light-dark(#2f80ed,#7fb5ff);--ice2:light-dark(#e3f0ff,#1d3360);--red:#e5484d;--yel:#ffd23f;--ok:light-dark(#1f9d6b,#5fd3a3);--kr:"Jua","Malgun Gothic",sans-serif;--en:"Nunito","Segoe UI",Arial,sans-serif;--ko:"Gowun Dodum","Malgun Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ko);overflow-x:clip}
+.wrap{max-width:1360px;margin:0 auto;padding-block:20px 48px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.tag{font:900 13px/1 var(--en);letter-spacing:.04em;color:var(--ice)}
+h1{margin:6px 0 4px;font:900 clamp(30px,4vw,44px)/1.05 var(--en);letter-spacing:-.02em}
+.top p{margin:0;color:var(--mute)}
+.ghost{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 16px;font-family:var(--kr);font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px}
+.step.off{opacity:.45;pointer-events:none}
+.step h2{margin:0 0 10px;font:22px/1.25 var(--kr);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ice);color:#fff;display:grid;place-items:center;font:900 17px var(--en)}
+.step.done .n{background:var(--ok)}
+.frame{font:800 16px var(--en);color:var(--ice);background:var(--ice2);border-radius:10px;padding:3px 10px}
+.hint{margin:0 0 10px;color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 12px;font-family:var(--kr);font-size:17px;line-height:1.2;text-align:left;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.chip:hover{border-color:var(--ice)}
+.chip[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:#fff}
+.chip .e{font-size:24px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.chip b{font:800 17px var(--en);display:block}
+.chip small{font:14px var(--ko);opacity:.8;display:block}
+.chip .num{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--ice);font:900 14px var(--en);display:grid;place-items:center}
+.quiz .q{font:22px/1.35 var(--kr);margin:4px 0 12px}
+.quiz .opts{display:grid;gap:10px}
+.quiz .opt{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;font:19px/1.3 var(--kr);text-align:left;min-height:56px}
+.quiz .opt:hover{border-color:var(--ice);background:var(--ice2)}
+.qbar{display:flex;gap:6px;margin-bottom:6px}
+.qbar i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.qbar i.on{background:var(--ice)}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap}
+.skip{border:2px dashed var(--mute);background:transparent;border-radius:14px;padding:9px 14px;font-family:var(--kr);font-size:16px;color:var(--mute)}
+.skip:hover{border-color:var(--ice);color:var(--ice)}
+.result{border-radius:18px;background:var(--ice2);padding:16px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+.result .big{font-size:56px;line-height:1;grid-row:span 2;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.result h3{margin:0;font:24px/1.2 var(--kr)}
+.result p{margin:0;color:var(--mute);font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}
+.tab{border:0;background:var(--ice2);border-radius:999px;padding:7px 12px;font-family:var(--kr);font-size:15px;min-height:38px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.own{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.own input{flex:1 1 220px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;font-family:var(--en)}
+.own button,.addb{border:0;background:var(--ink);color:var(--card);border-radius:12px;padding:10px 16px;font-family:var(--kr);font-size:16px}
+.picked3{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--mute)}
+.bk{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.bk .s{font:800 19px/1.35 var(--en);margin-bottom:8px}
+.bk .s em{font-style:normal;color:var(--ice)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.row>span{font-family:var(--kr);font-size:15px;color:var(--mute);width:56px}
+.mini{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:5px 10px;font:800 15px var(--en);min-height:38px}
+.mini[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:#fff}
+.cin{flex:1 1 240px;border:2px dashed var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font:700 16px var(--en)}
+.cin:focus{border-style:solid;border-color:var(--ice);outline:none}
+.bk .tip{font-size:13px;color:var(--mute);margin:4px 0 0 62px}
+.namein{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;font-family:var(--en);width:min(100%,320px)}
+.go{display:block;width:100%;border:0;border-radius:18px;padding:16px;background:var(--red);color:#fff;font:24px var(--kr);box-shadow:0 5px 0 #a8282c}
+.go:disabled{background:var(--line);box-shadow:none;color:var(--mute);cursor:default}
+.side{position:sticky;top:14px}
+.slidebox{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px}
+.slidebox h3{margin:2px 4px 10px;font:18px var(--kr);color:var(--mute)}
+canvas.slide{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#dff0ff}
+.final{max-width:1100px;margin:0 auto}
+.final h2{font:30px/1.2 var(--kr);margin:6px 0 14px;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.bar button,.bar a{border:0;border-radius:14px;padding:12px 18px;font:18px var(--kr);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:48px}
+.b1{background:var(--ice);color:#fff}
+.b2{background:#e8607a;color:#fff}
+.b3{background:var(--ink);color:var(--card)}
+.b4{background:var(--card);border:2px solid var(--line)!important;color:var(--ink)}
+.msg{text-align:center;color:var(--mute);min-height:24px}
+.imgbox{margin:10px auto;max-width:640px}
+.imgbox img{border-radius:12px;border:2px solid var(--line)}
+.script{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:6px}
+.script h3{margin:0 0 8px;font:20px var(--kr)}
+.script ol{margin:0;padding-left:0;list-style:none;display:grid;gap:8px}
+.script li{display:flex;gap:12px;align-items:center;border-radius:12px;padding:6px 8px}
+.script li.talk{background:var(--ice2)}
+.script .t{font:800 19px var(--en)}
+.script .k{font-size:14px;color:var(--mute)}
+.spk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ice2);font-size:20px}
+.voice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--mute)}
+.voice select{font:14px var(--ko);padding:6px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:260px}
+.coupon{text-align:center;font:20px var(--kr);margin:18px 0 0}
+.coupon b{color:var(--red);font-weight:normal}
+#show{position:fixed;inset:0;background:#000;z-index:20;display:grid;place-items:center}
+#show canvas{width:min(100vw,177.78vh);height:auto}
+#show button{position:absolute;top:14px;right:14px;border:0;border-radius:12px;padding:10px 14px;background:#ffffffcc;font:16px var(--kr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+
+<div class="wrap" id="maker">
+  <header class="top">
+    <div><span class="tag">GRADE 5 · LESSON 12 · WRITE IN STEPS</span>
+      <h1>My Winter Bucket List</h1>
+      <p>이번 겨울방학에 꼭 해 보고 싶은 일 세 가지로 발표 슬라이드를 만들어요.</p></div>
+    <button class="ghost" id="resetBtn" type="button">↺ 처음부터</button>
+  </header>
+  <div class="grid">
+    <div class="steps">
+      <section class="step quiz" id="s0">
+        <h2><span class="n">1</span>나의 겨울 취향 찾기</h2>
+        <div id="quiz"></div>
+      </section>
+      <section class="step off" id="s1">
+        <h2><span class="n">2</span>버킷 세 가지 고르기 <span class="frame">I will ___.</span></h2>
+        <p class="hint">해 보고 싶은 일을 순서대로 3개 눌러요. 다시 누르면 빠져요.</p>
+        <div class="tabs" id="tabs"></div>
+        <div class="chips" id="items"></div>
+        <div class="own"><input id="ownIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="직접 쓰기 예) build an igloo" aria-label="직접 쓰기"><button type="button" id="ownBtn">＋ 넣기</button></div>
+        <p class="note">잘못 입력했으면 그 버킷을 다시 눌러 뺄 수 있어요.</p>
+        <div class="picked3" id="picked3"></div>
+      </section>
+      <section class="step off" id="s2">
+        <h2><span class="n">3</span>문장 길게 만들기</h2>
+        <p class="hint">언제, 누구와 할지 골라 문장을 늘여요. 안 골라도 괜찮아요.</p>
+        <div id="tails"></div>
+      </section>
+      <section class="step off" id="s3">
+        <h2><span class="n">4</span>마무리하기</h2>
+        <div class="chips" id="ends"></div>
+        <div class="own"><input id="endIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="직접 쓰기 예) It will be the best winter ever!" aria-label="마무리 문장 직접 쓰기"></div>
+        <p class="hint" style="margin:14px 0 6px">영어 이름을 쓰면 슬라이드에 들어가요. (선택)</p>
+        <input class="namein" id="nameIn" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="예) Minjun Kim" aria-label="영어 이름">
+      </section>
+      <button class="go" id="doneBtn" type="button" disabled>🎉 슬라이드 완성하기</button>
+    </div>
+    <aside class="side"><div class="slidebox"><h3>미리 보기</h3><canvas class="slide" id="cv" width="1600" height="900" aria-label="버킷리스트 슬라이드 미리 보기"></canvas></div></aside>
+  </div>
+</div>
+
+<div class="wrap final" id="final" hidden>
+  <h2>🎉 나의 버킷리스트 슬라이드가 완성됐어요!</h2>
+  <canvas class="slide" id="cv2" width="1600" height="900" aria-label="완성된 버킷리스트 슬라이드"></canvas>
+  <div class="bar">
+    <button class="b1" type="button" id="showBtn">⛶ 전체화면으로 발표하기</button>
+    <button class="b3" type="button" id="copyBtn">📋 이미지로 복사</button>
+    <a class="b2" id="padletBtn" href="https://padlet.com/hoithoit/5-l12-i-will-join-a-ski-camp-s026ecg8rziegc3t9s0m" target="_blank" rel="noopener noreferrer">📌 패들렛 바로가기</a>
+    <button class="b4" type="button" id="editBtn">✏️ 고치기</button>
+  </div>
+  <p class="msg" id="copyMsg">이미지로 복사한 뒤 패들렛에서 ＋를 누르고 붙여 넣으세요.</p>
+  <div class="script">
+    <h3>🎤 발표 대본</h3>
+    <ol id="lines"></ol>
+    <div class="voice" id="voice"><button class="b1" type="button" id="playAll" style="border:0;border-radius:12px;padding:8px 14px;font:16px var(--kr);color:#fff;background:var(--ice)">🔊 전체 듣기</button><label for="voiceSel">목소리</label><select id="voiceSel"></select><span id="vnote"></span></div>
+  </div>
+  <p class="coupon">발표 연습을 하고 친구들 앞에서 <b>외우면 쿠폰 한 장!</b></p>
+</div>
+
+<div id="show" hidden><canvas id="cv3" width="1600" height="900" aria-label="발표 화면"></canvas><button type="button" id="closeShow">✕ 닫기 (Esc)</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Holland 6 interest types, used as a playful "winter taste" quiz, not a diagnosis.
+const TYPES = {
+  R:{e:"🔨", name:"몸으로 부딪치는 탐험가", cat:"몸으로 놀기", desc:"직접 해 보고 움직이는 걸 좋아해요.", c:"#f28c28"},
+  I:{e:"🔬", name:"궁금한 게 많은 과학자", cat:"알아보기", desc:"왜 그럴까? 궁금한 걸 찾아보는 걸 좋아해요.", c:"#2f80ed"},
+  A:{e:"🎨", name:"상상하는 예술가", cat:"만들고 표현하기", desc:"그리고, 쓰고, 연주하며 나를 표현해요.", c:"#a259d9"},
+  S:{e:"🤝", name:"함께하는 친구", cat:"함께하기", desc:"가족, 친구와 함께하고 돕는 걸 좋아해요.", c:"#e8607a"},
+  E:{e:"🚀", name:"도전하는 리더", cat:"새로 도전하기", desc:"새로운 곳, 새로운 일에 먼저 도전해요.", c:"#e5484d"},
+  C:{e:"📋", name:"꾸준한 계획왕", cat:"꾸준히 하기", desc:"계획을 세우고 하루하루 꾸준히 해내요.", c:"#1f9d6b"},
+};
+const QUIZ = [
+  {q:"눈이 펑펑 오는 날, 나는?", o:[["R","⛄ 밖에 나가서 눈사람을 만든다"],["A","✏️ 창밖 풍경을 그림으로 그린다"],["S","📞 친구들을 불러 함께 논다"]]},
+  {q:"방학 숙제 하나를 고른다면?", o:[["I","🔍 궁금한 것을 조사하는 탐구 보고서"],["C","📅 매일 체크하는 생활 계획표"],["E","🎤 친구들 앞에서 하는 발표"]]},
+  {q:"새 게임을 받으면 나는?", o:[["R","🎮 일단 직접 해 보면서 익힌다"],["I","🧩 숨은 비밀과 원리를 찾아낸다"],["E","🏆 친구와 시합해서 1등에 도전한다"]]},
+  {q:"모둠 활동에서 맡고 싶은 역할은?", o:[["S","🙌 친구들을 도와주는 도우미"],["E","🚩 모둠을 이끄는 모둠장"],["C","📝 기록하고 정리하는 기록이"]]},
+  {q:"박물관에 가면 나는?", o:[["I","🦖 공룡 뼈 앞에서 설명을 끝까지 읽는다"],["A","🖼️ 멋진 그림과 작품을 오래 구경한다"],["R","🛠️ 직접 만들어 보는 체험 코너로 달려간다"]]},
+  {q:"주말 아침, 가장 하고 싶은 것은?", o:[["A","🎵 노래를 부르거나 악기를 연주한다"],["S","🍳 가족과 함께 아침을 만든다"],["C","🧹 내 방과 책상을 깔끔하게 정리한다"]]},
+];
+// en: phrase after "I will", kf: Korean future ending
+const ITEMS = [
+  {t:"R",e:"⛄",en:"make a snowman",kf:"눈사람을 만들 거야"},
+  {t:"R",e:"🛷",en:"go sledding",kf:"눈썰매를 타러 갈 거야"},
+  {t:"R",e:"⛷️",en:"learn to ski",kf:"스키 타는 법을 배울 거야"},
+  {t:"R",e:"❄️",en:"have a snowball fight",kf:"눈싸움을 할 거야"},
+  {t:"R",e:"🦁",en:"go to the zoo",kf:"동물원에 갈 거야"},
+  {t:"R",e:"🚲",en:"ride my bike",kf:"자전거를 탈 거야"},
+  {t:"I",e:"🏛️",en:"visit the museum",kf:"박물관을 방문할 거야"},
+  {t:"I",e:"📚",en:"read ten books",kf:"책을 열 권 읽을 거야"},
+  {t:"I",e:"🔬",en:"study science",kf:"과학을 공부할 거야"},
+  {t:"I",e:"📖",en:"visit the library",kf:"도서관에 갈 거야"},
+  {t:"I",e:"💻",en:"take a coding class",kf:"코딩 수업을 들을 거야"},
+  {t:"I",e:"🎮",en:"make a computer game",kf:"컴퓨터 게임을 만들 거야"},
+  {t:"A",e:"🎨",en:"draw pictures",kf:"그림을 그릴 거야"},
+  {t:"A",e:"✍️",en:"write a story",kf:"이야기를 쓸 거야"},
+  {t:"A",e:"🖌️",en:"take an art class",kf:"미술 수업을 들을 거야"},
+  {t:"A",e:"🎹",en:"practice the piano",kf:"피아노를 연습할 거야"},
+  {t:"A",e:"🍪",en:"learn to cook",kf:"요리하는 법을 배울 거야"},
+  {t:"A",e:"🎤",en:"sing songs",kf:"노래를 부를 거야"},
+  {t:"S",e:"🙌",en:"help my parents",kf:"부모님을 도울 거야"},
+  {t:"S",e:"👵",en:"visit my grandparents",kf:"조부모님 댁에 갈 거야"},
+  {t:"S",e:"🎲",en:"play board games",kf:"보드게임을 할 거야"},
+  {t:"S",e:"🍳",en:"cook dinner",kf:"저녁을 요리할 거야"},
+  {t:"S",e:"💌",en:"write a letter to my friend",kf:"친구에게 편지를 쓸 거야"},
+  {t:"S",e:"🐕",en:"walk my dog",kf:"강아지를 산책시킬 거야"},
+  {t:"E",e:"✈️",en:"go on a trip",kf:"여행을 갈 거야"},
+  {t:"E",e:"🏔️",en:"join a ski camp",kf:"스키 캠프에 참가할 거야"},
+  {t:"E",e:"🀄",en:"learn Chinese",kf:"중국어를 배울 거야"},
+  {t:"E",e:"🍊",en:"go to Jeju-do",kf:"제주도에 갈 거야"},
+  {t:"E",e:"🏊",en:"take a swimming class",kf:"수영 수업을 들을 거야"},
+  {t:"E",e:"🎬",en:"make a video",kf:"영상을 만들 거야"},
+  {t:"C",e:"⏰",en:"get up early",kf:"일찍 일어날 거야"},
+  {t:"C",e:"🏃",en:"exercise",kf:"운동할 거야"},
+  {t:"C",e:"🪢",en:"jump rope",kf:"줄넘기를 할 거야"},
+  {t:"C",e:"➗",en:"study math",kf:"수학을 공부할 거야"},
+  {t:"C",e:"🧹",en:"clean my room",kf:"내 방을 청소할 거야"},
+  {t:"C",e:"📔",en:"write in my diary",kf:"일기를 쓸 거야"},
+];
+const WHEN = [["every day","매일"],["every morning","매일 아침"],["on weekends","주말마다"],["this winter","이번 겨울에"]];
+const WHO = [["with my family","가족과 함께"],["with my friends","친구들과 함께"],["with my mom","엄마와 함께"],["with my dad","아빠와 함께"]];
+const ENDS = [["It will be fun!","재미있을 거야!"],["It will be great!","멋질 거야!"],["I can't wait!","너무 기대돼!"]];
+
+const blank = () => ({ qi:0, ans:[], quizDone:false, skipped:false, tab:"rec", picks:[], tails:{}, end:0, endOwn:"", name:"", own:[] });
+const endLine = () => { const o = (S.endOwn || "").trim(); return o ? [/[.!?]$/.test(o) ? o : o + ".", ""] : ENDS[S.end] || ENDS[0]; };
+let S = blank();
+try{ const d = JSON.parse(localStorage.getItem("bucketList.v1")||"null"); if (d && Array.isArray(d.picks)) S = Object.assign(blank(), d); }catch(e){}
+const save = () => { try{ localStorage.setItem("bucketList.v1", JSON.stringify(S)); }catch(e){} };
+
+const allItems = () => ITEMS.concat(S.own);
+const itemOf = en => allItems().find(x => x.en === en);
+function result(){
+  if (!S.quizDone || S.skipped) return [];
+  const sc = {}; S.ans.forEach(t => sc[t] = (sc[t]||0) + 1);
+  const max = Math.max(...Object.values(sc));
+  return Object.keys(TYPES).filter(k => sc[k] === max);
+}
+function sentence(en){
+  const it = itemOf(en); const tl = S.tails[en] || {};
+  const extra = (tl.custom || "").trim().replace(/^[,\s]+/, "").replace(/[.!?,\s]+$/, "");
+  const i = S.picks.indexOf(en), last = i === S.picks.length - 1 && S.picks.length === 3;
+  const too = tl.too ?? last;
+  const w = WHEN.find(x => x[0] === tl.when), p = WHO.find(x => x[0] === tl.who);
+  const eng = `I will ${en}${p ? " " + p[0] : ""}${w ? " " + w[0] : ""}${extra ? " " + extra : ""}${too ? ", too" : ""}.`;
+  const ko = extra ? "" : it && it.kf ? `나는 ${too ? "또 " : ""}${w ? w[1] + " " : ""}${p ? p[1] + " " : ""}${it.kf}.` : "";
+  return {en:eng, ko, e: it ? it.e : "⭐", t: it ? it.t : null};
+}
+
+// ---------- step 1: quiz ----------
+function renderQuiz(){
+  const box = $("quiz");
+  if (S.quizDone){
+    const r = result();
+    if (!r.length){ box.innerHTML = `<p class="hint" style="margin:0">퀴즈를 건너뛰었어요. 2단계에서 마음에 드는 버킷을 골라요.</p><div class="qfoot"><button class="skip" type="button" id="redo">🔄 퀴즈 풀기</button></div>`; }
+    else {
+      const T = r.map(k => TYPES[k]);
+      box.innerHTML = `<div class="result"><div class="big">${T.map(t=>t.e).join("")}</div><h3>나는 ${T.map(t=>esc(t.name)).join(" + ")}!</h3><p>${T.map(t=>esc(t.desc)).join(" ")}</p></div>
+        <p class="note">재미로 알아보는 취향 찾기예요. 진짜 나를 정하는 검사가 아니니, 다른 버킷도 마음껏 골라요.</p>
+        <div class="qfoot"><button class="skip" type="button" id="redo">🔄 다시 풀기</button></div>`;
+    }
+    $("redo").onclick = () => { S.qi = 0; S.ans = []; S.quizDone = false; S.skipped = false; S.tab = "rec"; renderAll(); };
+    return;
+  }
+  const Q = QUIZ[S.qi];
+  box.innerHTML = `<div class="qbar">${QUIZ.map((_,i)=>`<i class="${i<=S.qi?"on":""}"></i>`).join("")}</div>
+    <p class="q">Q${S.qi+1}. ${esc(Q.q)}</p>
+    <div class="opts">${Q.o.map((o,i)=>`<button class="opt" type="button" data-i="${i}">${esc(o[1])}</button>`).join("")}</div>
+    <div class="qfoot"><span class="hint" style="margin:0">${S.qi+1} / ${QUIZ.length}</span></div>`;
+  box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    S.ans[S.qi] = Q.o[+b.dataset.i][0];
+    if (S.qi < QUIZ.length - 1) S.qi++; else { S.quizDone = true; S.tab = "rec"; }
+    renderAll();
+  });
+}
+
+// ---------- step 2: pick 3 ----------
+function renderItems(){
+  const r = result();
+  const tabs = (r.length ? [["rec","⭐ 나에게 추천"]] : []).concat(Object.entries(TYPES).map(([k,t]) => [k, `${t.e} ${t.cat}`]));
+  if (S.own.length) tabs.push(["own","✍️ 직접 쓴 것"]);
+  if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];
+  $("tabs").innerHTML = tabs.map(([k,l]) => `<button class="tab" type="button" data-k="${k}" aria-pressed="${S.tab===k}">${esc(l)}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { S.tab = b.dataset.k; renderAll(); });
+  const list = S.tab === "rec" ? ITEMS.filter(x => r.includes(x.t)) : S.tab === "own" ? S.own : ITEMS.filter(x => x.t === S.tab);
+  $("items").innerHTML = list.map(x => {
+    const i = S.picks.indexOf(x.en);
+    return `<button class="chip" type="button" data-en="${esc(x.en)}" aria-pressed="${i>=0}">${i>=0?`<span class="num">${i+1}</span>`:""}<span class="e">${x.e}</span><span><b>${esc(x.en)}</b>${x.kf?`<small>${esc(x.kf)}</small>`:""}</span></button>`;
+  }).join("");
+  $("items").querySelectorAll(".chip").forEach(b => b.onclick = () => togglePick(b.dataset.en));
+  $("picked3").textContent = S.picks.length ? `고른 버킷 ${S.picks.length}/3: ` + S.picks.map((p,i)=>`${i+1}. ${p}`).join("  ") : "아직 고른 버킷이 없어요.";
+}
+function togglePick(en){
+  const i = S.picks.indexOf(en);
+  if (i >= 0){ S.picks.splice(i,1); delete S.tails[en];
+    if (S.own.some(x => x.en === en)){ S.own = S.own.filter(x => x.en !== en); $("ownIn").value = en; $("ownIn").focus(); } }
+  else if (S.picks.length < 3) S.picks.push(en);
+  else { $("picked3").textContent = "버킷은 3개까지 고를 수 있어요. 바꾸려면 고른 것을 다시 눌러 빼요."; return; }
+  renderAll();
+}
+function addOwn(){
+  let v = $("ownIn").value.trim().replace(/^i\s+will\s+/i,"").replace(/[.!]+$/,"").trim();
+  if (!v) return;
+  if (!itemOf(v)) S.own.push({t:null, e:"⭐", en:v, kf:""});
+  if (!S.picks.includes(v) && S.picks.length < 3) S.picks.push(v);
+  $("ownIn").value = ""; S.tab = "own"; renderAll();
+}
+
+// ---------- step 3: tails ----------
+function renderTails(){
+  $("tails").innerHTML = S.picks.map((en,i) => {
+    const tl = S.tails[en] || {}; const s = sentence(en);
+    const last = i === S.picks.length - 1 && S.picks.length === 3; const too = tl.too ?? last;
+    const opt = (kind, arr) => arr.map(([e]) => `<button class="mini" type="button" data-en="${esc(en)}" data-k="${kind}" data-v="${esc(e)}" aria-pressed="${tl[kind]===e}">${esc(e)}</button>`).join("");
+    return `<div class="bk"><div class="s">${i+1}. ${esc(s.en)}</div>
+      <div class="row"><span>언제</span>${opt("when", WHEN)}</div>
+      <div class="row"><span>누구와</span>${opt("who", WHO)}</div>
+      <div class="row"><span>~도</span><button class="mini" type="button" data-en="${esc(en)}" data-k="too" aria-pressed="${too}">, too</button></div>
+      <div class="row"><span>직접</span><input class="cin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="cin${i}" data-en="${esc(en)}" data-i="${i}" value="${esc(tl.custom || "")}" placeholder="뒤에 붙일 말 예) with my sister, at the park" aria-label="${i+1}번 문장 뒤에 붙일 말"></div>
+      <p class="tip">문장 끝에 붙일 말만 써요. 자동 고침으로 단어가 바뀌었는지 꼭 확인해요.</p></div>`;
+  }).join("") || `<p class="hint" style="margin:0">먼저 버킷을 골라요.</p>`;
+  $("tails").querySelectorAll(".mini").forEach(b => b.onclick = () => {
+    const en = b.dataset.en, k = b.dataset.k; const tl = S.tails[en] = S.tails[en] || {};
+    if (k === "too"){ const i = S.picks.indexOf(en); const cur = tl.too ?? (i === S.picks.length - 1 && S.picks.length === 3); tl.too = !cur; }
+    else tl[k] = tl[k] === b.dataset.v ? null : b.dataset.v;
+    renderAll();
+  });
+  $("tails").querySelectorAll(".cin").forEach(inp => inp.addEventListener("input", () => {
+    const en = inp.dataset.en; const tl = S.tails[en] = S.tails[en] || {};
+    tl.custom = inp.value.slice(0, 80);
+    inp.closest(".bk").querySelector(".s").textContent = `${+inp.dataset.i + 1}. ${sentence(en).en}`;
+    redraw(); save();
+  }));
+}
+
+// ---------- step 4 ----------
+function renderEnds(){
+  $("ends").innerHTML = ENDS.map(([e,k],i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${!(S.endOwn||"").trim() && S.end===i}"><span><b>${esc(e)}</b><small>${esc(k)}</small></span></button>`).join("");
+  $("ends").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.end = +b.dataset.i; S.endOwn = ""; $("endIn").value = ""; renderAll(); });
+}
+
+// ---------- slide (canvas) ----------
+function drawSlide(cv){
+  const g = cv.getContext("2d"), W = 1600, H = 900;
+  const F = {en:'"Nunito","Segoe UI",Arial,sans-serif', kr:'"Jua","Malgun Gothic",sans-serif', ko:'"Gowun Dodum","Malgun Gothic",sans-serif', emo:'"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'};
+  const rr = (x,y,w,h,r) => { g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const wrap = (t, font, mw) => { g.font = font; const out = []; let cur = ""; t.split(" ").forEach(w => { const s = cur ? cur + " " + w : w; if (g.measureText(s).width > mw && cur){ out.push(cur); cur = w; } else cur = s; }); if (cur) out.push(cur); return out; };
+  g.setTransform(1,0,0,1,0,0);
+  const sky = g.createLinearGradient(0,0,0,H); sky.addColorStop(0,"#bfe0ff"); sky.addColorStop(1,"#f2f8ff"); g.fillStyle = sky; g.fillRect(0,0,W,H);
+  g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(380,H+120,760,250,0,0,Math.PI*2); g.fill(); g.beginPath(); g.ellipse(1300,H+150,700,260,0,0,Math.PI*2); g.fill();
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  g.fillStyle = "#ffffff"; for (let i = 0; i < 70; i++){ g.globalAlpha = .55 + rnd() * .45; g.beginPath(); g.arc(rnd()*W, rnd()*H*.8, 2 + rnd()*5, 0, 7); g.fill(); } g.globalAlpha = 1;
+  // title
+  g.textBaseline = "alphabetic"; g.textAlign = "left";
+  g.font = `900 30px ${F.en}`; g.fillStyle = "#2f80ed"; g.fillText("Winter is coming.", 80, 92);
+  g.font = `900 78px ${F.en}`; g.fillStyle = "#1d2b4a"; g.fillText("My Winter Bucket List", 76, 172);
+  const r = result();
+  g.textAlign = "right";
+  if (r.length){ const t = TYPES[r[0]]; g.font = `26px ${F.kr}`; const label = `${r.map(k=>TYPES[k].e).join("")} ${r.map(k=>TYPES[k].name).join(" + ")}`; const w = Math.min(g.measureText(label).width + 44, 620);
+    rr(W-80-w, 64, w, 50, 25); g.fillStyle = t.c; g.fill(); g.fillStyle = "#fff"; g.font = `26px ${F.kr}, ${F.emo}`; g.fillText(label, W-102, 98); }
+  if (S.name.trim()){ g.font = `800 32px ${F.en}`; g.fillStyle = "#1d2b4a"; g.fillText("by " + S.name.trim(), W-84, 168); }
+  // cards
+  const cw = (W - 160 - 2*40) / 3, ch = 470, cy = 222;
+  for (let i = 0; i < 3; i++){
+    const x = 80 + i * (cw + 40), en = S.picks[i];
+    g.save(); g.shadowColor = "rgba(29,43,74,.14)"; g.shadowOffsetY = 10; g.shadowBlur = 0; rr(x, cy, cw, ch, 36); g.fillStyle = en ? "#ffffff" : "rgba(255,255,255,.55)"; g.fill(); g.restore();
+    if (!en){ g.setLineDash([14,12]); g.lineWidth = 4; g.strokeStyle = "#9fc4ec"; rr(x, cy, cw, ch, 36); g.stroke(); g.setLineDash([]);
+      g.textAlign = "center"; g.font = `30px ${F.kr}`; g.fillStyle = "#7c9bc4"; g.fillText(`버킷 ${i+1}을 골라요`, x+cw/2, cy+ch/2+10); continue; }
+    const s = sentence(en); const col = s.t ? TYPES[s.t].c : "#2f80ed";
+    rr(x, cy, cw, 16, 8); g.save(); rr(x, cy, cw, ch, 36); g.clip(); g.fillStyle = col; g.fillRect(x, cy, cw, 14); g.restore();
+    // checkbox + number
+    g.lineWidth = 5; g.strokeStyle = "#1d2b4a"; rr(x+30, cy+40, 46, 46, 10); g.stroke();
+    g.textAlign = "right"; g.font = `900 34px ${F.en}`; g.fillStyle = col; g.fillText(`#${i+1}`, x+cw-32, cy+78);
+    g.textAlign = "center"; g.font = `120px ${F.emo}`; g.fillStyle = "#000"; g.fillText(s.e, x+cw/2, cy+220);
+    let fs = 40, lines; do { lines = wrap(s.en, `800 ${fs}px ${F.en}`, cw - 56); if (lines.length <= 3) break; fs -= 3; } while (fs > 26);
+    g.font = `800 ${fs}px ${F.en}`; g.fillStyle = "#1d2b4a"; let ty = cy + 300;
+    lines.forEach(l => { g.fillText(l, x+cw/2, ty); ty += fs * 1.22; });
+    if (s.ko){ const kl = wrap(s.ko, `24px ${F.ko}`, cw - 56); g.font = `24px ${F.ko}`; g.fillStyle = "#5f6f8f"; ty += 8; kl.slice(0,2).forEach(l => { g.fillText(l, x+cw/2, ty); ty += 32; }); }
+  }
+  // closing
+  const EL = endLine(); let efs = 58; g.textAlign = "center"; g.font = `900 ${efs}px ${F.en}`;
+  while (g.measureText(EL[0]).width > W - 160 && efs > 30){ efs -= 2; g.font = `900 ${efs}px ${F.en}`; }
+  g.fillStyle = "#1d2b4a"; g.fillText(EL[0], W/2, EL[1] ? 806 : 820);
+  if (EL[1]){ g.font = `26px ${F.ko}`; g.fillStyle = "#5f6f8f"; g.fillText(EL[1], W/2, 848); }
+}
+const redraw = () => { const f = () => { drawSlide($("cv")); if (!$("final").hidden) drawSlide($("cv2")); if (!$("show").hidden) drawSlide($("cv3")); }; f(); };
+
+// ---------- render ----------
+function renderAll(){
+  renderQuiz(); renderItems(); renderTails(); renderEnds();
+  $("s0").classList.toggle("done", S.quizDone);
+  $("s1").classList.toggle("off", !S.quizDone); $("s1").classList.toggle("done", S.picks.length === 3);
+  $("s2").classList.toggle("off", S.picks.length < 3); $("s2").classList.toggle("done", S.picks.length === 3);
+  $("s3").classList.toggle("off", S.picks.length < 3);
+  $("doneBtn").disabled = S.picks.length < 3;
+  redraw(); save();
+}
+
+// ---------- final ----------
+function openFinal(){
+  $("maker").hidden = true; $("final").hidden = false;
+  const L = finalLines();
+  $("lines").innerHTML = L.map((x,i) => `<li data-i="${i}"><button class="spk" type="button" data-i="${i}" aria-label="듣기">🔊</button><div><div class="t">${esc(x.en)}</div>${x.ko?`<div class="k">${esc(x.ko)}</div>`:""}</div></li>`).join("");
+  $("copyMsg").textContent = "이미지로 복사한 뒤 패들렛에서 ＋를 누르고 붙여 넣으세요."; const ib = $("imgBox"); if (ib) ib.remove();
+  setupListen(); redraw(); scrollTo(0,0);
+}
+const finalLines = () => [{en:"Winter is coming.", ko:"겨울이 다가오고 있어."}].concat(S.picks.map(sentence)).concat([{en:endLine()[0], ko:endLine()[1]}]);
+
+// read aloud
+const TTS = { voices: [], voice: null, ok: typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined" };
+function voiceScore(v){ let s = 0; const n = v.name; if (/natural/i.test(n)) s += 10; if (/online/i.test(n)) s += 3; if (/google/i.test(n)) s += 6; if (/(aria|jenny|ava|emma|guy|andrew|samantha|allison|susan|zira)/i.test(n)) s += 3; if (/^en[-_]US/i.test(v.lang)) s += 2; else if (/^en[-_]GB/i.test(v.lang)) s += 1; return s; }
+function loadVoices(){
+  if (!TTS.ok) return;
+  TTS.voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)).sort((a,b) => voiceScore(b) - voiceScore(a));
+  let saved = null; try{ saved = localStorage.getItem("bucketListVoice"); }catch(e){}
+  TTS.voice = TTS.voices.find(v => v.name === saved) || TTS.voices[0] || null;
+  $("voiceSel").innerHTML = TTS.voices.map(v => `<option value="${esc(v.name)}"${TTS.voice && v.name === TTS.voice.name ? " selected" : ""}>${esc(v.name.replace(/^Microsoft\s+/,"").replace(/\s*-\s*English.*$/,""))} (${esc(v.lang)})</option>`).join("");
+  $("vnote").textContent = !TTS.voices.length ? "이 기기에는 영어 음성이 없어요." : (TTS.voice && /natural|google/i.test(TTS.voice.name) ? "" : "크롬이나 엣지에서 열면 더 자연스러운 목소리로 들을 수 있어요.");
+}
+function speak(text, done){ const u = new SpeechSynthesisUtterance(text); if (TTS.voice){ u.voice = TTS.voice; u.lang = TTS.voice.lang; } else u.lang = "en-US"; u.rate = .88; u.onend = u.onerror = () => done && done(); speechSynthesis.speak(u); }
+const mark = i => document.querySelectorAll("#lines li").forEach(li => li.classList.toggle("talk", +li.dataset.i === i));
+function setupListen(){
+  if (!TTS.ok){ $("voice").innerHTML = `<span>이 브라우저는 읽어 주기를 지원하지 않아요.</span>`; document.querySelectorAll(".spk").forEach(b => b.remove()); return; }
+  loadVoices();
+  const texts = finalLines().map(x => x.en);
+  $("voiceSel").onchange = e => { TTS.voice = TTS.voices.find(v => v.name === e.target.value) || TTS.voice; try{ localStorage.setItem("bucketListVoice", TTS.voice.name); }catch(_){} };
+  document.querySelectorAll(".spk").forEach(b => b.onclick = () => { const i = +b.dataset.i; speechSynthesis.cancel(); mark(i); speak(texts[i], () => mark(-1)); });
+  $("playAll").onclick = () => { speechSynthesis.cancel(); let i = 0; const next = () => { if (i >= texts.length){ mark(-1); return; } mark(i); speak(texts[i], () => { i++; setTimeout(next, 450); }); }; next(); };
+}
+if (TTS.ok){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+// copy as image
+function copyImage(){
+  const msg = $("copyMsg"), btn = $("copyBtn"); btn.disabled = true; msg.textContent = "이미지를 만드는 중이에요…";
+  const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 900;
+  const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  const cvP = ready.then(() => { drawSlide(cv); return cv; });
+  const blobP = cvP.then(c => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/png")));
+  let tried; try{ tried = navigator.clipboard.write([new ClipboardItem({"image/png": blobP})]); }catch(e){ tried = Promise.reject(e); }
+  tried.then(() => { msg.textContent = "✅ 복사됐어요! 패들렛에서 ＋를 누르고 Ctrl+V(길게 눌러 붙여넣기)로 붙여 넣으세요."; })
+    .catch(() => cvP.then(c => {
+      msg.innerHTML = "이 기기에서는 바로 복사가 안 돼요. 아래 그림을 <b>마우스 오른쪽 버튼 → 이미지 복사</b>하거나, 태블릿은 <b>길게 눌러 복사</b>해 주세요.";
+      let box = $("imgBox"); if (!box){ box = document.createElement("div"); box.id = "imgBox"; box.className = "imgbox"; msg.after(box); }
+      box.innerHTML = `<img src="${c.toDataURL("image/png")}" alt="나의 버킷리스트 슬라이드 이미지">`;
+    }).catch(() => { msg.textContent = "이미지를 만들지 못했어요. 화면을 캡처해서 올려 주세요."; }))
+    .finally(() => { btn.disabled = false; });
+}
+
+// slideshow
+function openShow(){
+  $("show").hidden = false; drawSlide($("cv3"));
+  try{ const p = $("show").requestFullscreen && $("show").requestFullscreen(); if (p && p.catch) p.catch(() => {}); }catch(e){}
+}
+function closeShow(){ $("show").hidden = true; try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
+
+// ---------- events ----------
+$("ownBtn").onclick = addOwn;
+$("ownIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); addOwn(); } });
+$("endIn").value = S.endOwn || "";
+$("endIn").addEventListener("input", () => { S.endOwn = $("endIn").value.slice(0, 80); renderEnds(); redraw(); save(); });
+$("nameIn").value = S.name;
+$("nameIn").addEventListener("input", () => { S.name = $("nameIn").value.slice(0,30); redraw(); save(); });
+$("doneBtn").onclick = openFinal;
+$("editBtn").onclick = () => { if (TTS.ok) speechSynthesis.cancel(); $("final").hidden = true; $("maker").hidden = false; redraw(); };
+$("resetBtn").onclick = () => { S = blank(); $("nameIn").value = ""; renderAll(); scrollTo(0,0); };
+$("copyBtn").onclick = copyImage;
+$("showBtn").onclick = openShow;
+$("closeShow").onclick = closeShow;
+$("show").addEventListener("click", e => { if (e.target.id === "cv3") closeShow(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("show").hidden) closeShow(); });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !$("show").hidden) $("show").hidden = true; });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+renderAll();
+}
+</script>
+</body></html>
