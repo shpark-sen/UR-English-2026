@@ -1,0 +1,487 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Culture Travel Agency</title><meta name="claude:search" content="A group project tool for a grade 5 English class: pick a country, name your travel agency, choose traditional culture experiences written as We will sentences, add a photo, and a one-slide travel advertisement poster is built. The ad can be shown full screen, saved as a standalone web page with heart voting for the next class, saved as a dialogue image, and comes with a guide and traveler dialogue script read aloud by a native voice. In full-screen mode, classmates tap an experience to vote for it with hearts. Like a travel poster or tour brochure maker for kids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nunito:wght@700;800;900&display=swap"><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6e8,#1a1410);--card:light-dark(#ffffff,#2a211a);--ink:light-dark(#2a2320,#f6ede4);--mute:light-dark(#76685c,#c2b3a4);--line:light-dark(#efdcc4,#4a3b2e);--acc:light-dark(#e2572d,#ff8a5c);--acc2:light-dark(#fde5d8,#4a2a1c);--ok:light-dark(#1f9d6b,#5fd3a3);--kr:"Jua","Malgun Gothic",sans-serif;--en:"Nunito","Segoe UI",Arial,sans-serif;--ko:"Gowun Dodum","Malgun Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ko);overflow-x:clip}
+.wrap{max-width:1360px;margin:0 auto;padding-block:20px 48px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.tag{font:900 13px/1 var(--en);letter-spacing:.04em;color:var(--acc)}
+h1{margin:6px 0 4px;font:900 clamp(30px,4vw,44px)/1.05 var(--en);letter-spacing:-.02em}
+.top p{margin:0;color:var(--mute)}
+.ghost{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 16px;font-family:var(--kr);font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px}
+.step.off{opacity:.45;pointer-events:none}
+.step h2{margin:0 0 10px;font:22px/1.25 var(--kr);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:900 17px var(--en)}
+.step.done .n{background:var(--ok)}
+.frame{font:800 16px var(--en);color:var(--acc);background:var(--acc2);border-radius:10px;padding:3px 10px}
+.hint{margin:0 0 10px;color:var(--mute);font-size:15px}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.fl{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px;display:flex;align-items:center;gap:8px;font-family:var(--kr);font-size:16px;min-height:48px;text-align:left}
+.fl .e{font-size:26px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.fl[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 12px;font-family:var(--kr);font-size:17px;line-height:1.2;text-align:left;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.chip:hover,.fl:hover{border-color:var(--acc)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip .e{font-size:24px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.chip b{font:800 17px var(--en);display:block}
+.chip small{font:14px var(--ko);opacity:.8;display:block}
+.chip .num{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--acc);font:900 14px var(--en);display:grid;place-items:center}
+.own{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.own label{font:800 17px var(--en)}
+.own input,.tin{flex:1 1 220px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;font-family:var(--en)}
+.own button{border:0;background:var(--ink);color:var(--card);border-radius:12px;padding:10px 16px;font-family:var(--kr);font-size:16px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.lbl{font-size:15px;color:var(--mute);margin:12px 0 6px}
+.photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.photo label.pick{border:2px dashed var(--acc);border-radius:14px;padding:10px 16px;font-family:var(--kr);font-size:17px;cursor:pointer;color:var(--acc)}
+.photo input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.photo img{width:96px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.go{display:block;width:100%;border:0;border-radius:18px;padding:16px;background:var(--acc);color:#fff;font:24px var(--kr);box-shadow:0 5px 0 #a83c1c}
+.go:disabled{background:var(--line);box-shadow:none;color:var(--mute);cursor:default}
+.side{position:sticky;top:14px}
+.slidebox{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px}
+.slidebox h3{margin:2px 4px 10px;font:18px var(--kr);color:var(--mute)}
+canvas.slide{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#e2572d}
+.final{max-width:1100px;margin:0 auto}
+.final h2{font:30px/1.2 var(--kr);margin:6px 0 14px;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.bar button{border:0;border-radius:14px;padding:12px 18px;font:18px var(--kr);min-height:48px}
+.b1{background:var(--acc);color:#fff}
+.b3{background:var(--ink);color:var(--card)}
+.b4{background:var(--card);border:2px solid var(--line)!important;color:var(--ink)}
+.msg{text-align:center;color:var(--mute);min-height:24px}
+.imgbox{margin:10px auto;max-width:640px}
+.imgbox img{border-radius:12px;border:2px solid var(--line)}
+.script{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:6px}
+.script h3{margin:0 0 8px;font:20px var(--kr)}
+.script ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.script li{display:flex;gap:12px;align-items:center;border-radius:12px;padding:6px 8px}
+.script li.talk{background:var(--acc2)}
+.script .t{font:800 19px var(--en)}
+.script .k{font-size:14px;color:var(--mute)}
+.who{flex:none;font:15px var(--kr);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.who.g{background:var(--acc);color:#fff}
+.who.t{background:light-dark(#dbeafe,#1e3a64);color:light-dark(#1e4e9e,#a9c8ff)}
+.pickrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:15px;color:var(--mute)}
+.pickrow button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 12px;font:800 15px var(--en);min-height:40px}
+.pickrow button[aria-pressed=true]{background:#3b74d6;border-color:#3b74d6;color:#fff}
+.spk{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc2);font-size:20px}
+.voice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--mute)}
+.voice select{font:14px var(--ko);padding:6px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);max-width:260px}
+.voice button{border:0;border-radius:12px;padding:8px 14px;font:16px var(--kr);color:#fff;background:var(--acc)}
+.tip{text-align:center;font:19px var(--kr);margin:18px 0 0}
+#show{position:fixed;inset:0;background:#000;z-index:20;display:grid;place-items:center}
+#show canvas{width:min(100vw,177.78vh);height:auto}
+#show #voteReset{right:auto;left:14px}
+#show .vtip{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:12px;background:#000000aa;color:#fff;font:18px var(--kr);white-space:nowrap}
+#show canvas{cursor:pointer}
+#show button{position:absolute;top:14px;right:14px;border:0;border-radius:12px;padding:10px 14px;background:#ffffffcc;font:16px var(--kr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
+</style></head><body>
+
+<div class="wrap" id="maker">
+  <header class="top">
+    <div><span class="tag">GRADE 5 · CULTURE 6 · PROJECT</span>
+      <h1>Culture Travel Agency</h1>
+      <p>우리 모둠 여행사의 전통문화 체험 투어 광고를 만들어요.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="ghost" for="loadIn" style="cursor:pointer">📂 저장한 광고 불러오기</label><input id="loadIn" type="file" accept=".html,text/html" style="position:absolute;width:1px;height:1px;opacity:0"><button class="ghost" id="resetBtn" type="button">↺ 처음부터</button></div>
+  </header>
+  <div class="grid">
+    <div class="steps">
+      <section class="step" id="s1">
+        <h2><span class="n">1</span>여행할 나라 고르기 <span class="frame">Let’s go to ___!</span></h2>
+        <p class="hint">모둠이 뽑은 나라 카드를 골라요.</p>
+        <div class="flags" id="flags"></div>
+      </section>
+      <section class="step off" id="s2">
+        <h2><span class="n">2</span>여행사 이름 짓기</h2>
+        <div class="chips" id="names"></div>
+        <div class="own"><input id="agIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" maxlength="24" placeholder="직접 쓰기 예) Rainbow Tour" aria-label="여행사 이름"></div>
+        <p class="lbl">모둠 친구 이름 (선택)</p>
+        <input class="tin" id="memIn" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="예) Jiwoo, Minjun, Seoyeon, Hana" aria-label="모둠 친구 이름" style="width:100%">
+      </section>
+      <section class="step off" id="s3">
+        <h2><span class="n">3</span>체험 고르기 <span class="frame">We will ___.</span></h2>
+        <p class="hint">투어에서 할 체험을 2~3개 골라요. 다시 누르면 빠져요.</p>
+        <div class="chips" id="acts"></div>
+        <div class="own"><label for="actIn">We will</label><input id="actIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="50" placeholder="직접 찾은 체험 예) eat gelato" aria-label="체험 직접 쓰기"><button type="button" id="actBtn">＋ 넣기</button></div>
+        <p class="note">잘못 입력했으면 그 체험을 다시 눌러 뺄 수 있어요.</p>
+      </section>
+      <section class="step off" id="s4">
+        <h2><span class="n">4</span>광고 마무리</h2>
+        <div class="chips" id="ends"></div>
+        <div class="own"><input id="endIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="직접 쓰기 예) Join us today!" aria-label="마무리 문장 직접 쓰기"></div>
+        <p class="lbl">사진 넣기 (선택) · 인터넷에서 찾은 사진을 저장해서 골라요</p>
+        <div class="photo"><label class="pick" for="photoIn">🖼️ 사진 고르기</label><input id="photoIn" type="file" accept="image/*"><img id="thumb" alt="고른 사진" hidden><button class="ghost" type="button" id="photoDel" hidden>사진 빼기</button></div>
+      </section>
+      <button class="go" id="doneBtn" type="button" disabled>🎉 광고 완성하기</button>
+    </div>
+    <aside class="side"><div class="slidebox"><h3>미리 보기</h3><canvas class="slide" id="cv" width="1600" height="900" aria-label="여행 광고 미리 보기"></canvas></div></aside>
+  </div>
+</div>
+
+<div class="wrap final" id="final" hidden>
+  <h2>🎉 우리 여행사 광고가 완성됐어요!</h2>
+  <canvas class="slide" id="cv2" width="1600" height="900" aria-label="완성된 여행 광고"></canvas>
+  <div class="bar">
+    <button class="b1" type="button" id="showBtn">⛶ 전체화면으로 발표하기</button>
+    <button class="b3" type="button" id="saveApp">💾 광고 웹앱으로 저장</button>
+    <button class="b4" type="button" id="saveTalk">💬 대화 이미지 저장</button>
+    <button class="b4" type="button" id="editBtn">✏️ 고치기</button>
+  </div>
+  <p class="msg" id="copyMsg">광고 웹앱으로 저장하면, 다음 시간에 그 파일을 열어 바로 발표하고 하트 투표를 이어갈 수 있어요.</p>
+  <div class="script">
+    <h3>🎤 가이드와 여행자의 대화</h3>
+    <div class="pickrow" id="pickrow"></div>
+    <ol id="lines"></ol>
+    <div class="voice"><button type="button" id="playAll">🔊 전체 듣기</button><label for="voiceSel">목소리</label><select id="voiceSel"></select><span id="vnote"></span></div>
+  </div>
+  <p class="tip">가이드와 여행자로 역할을 나눠 대화해요. 빈칸은 여행자가 <b>마음에 드는 체험</b>을 골라 즉석에서 채워요!</p>
+</div>
+
+<div id="show" hidden><canvas id="cv3" width="1600" height="900" aria-label="발표 화면"></canvas><button type="button" id="closeShow">✕ 닫기 (Esc)</button><button type="button" id="voteReset">♡ 투표 초기화</button><p class="vtip">❤️ 여행자는 하고 싶은 체험을 눌러 투표해요!</p></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COUNTRIES = [{"f": "🇮🇹", "en": "ITALY", "ko": "이탈리아", "c": "#2f9e5b", "items": [{"e": "🎭", "p": "wear a carnival mask", "d": "베네치아 카니발에서 화려한 가면을 써요"}, {"e": "🍕", "p": "make Neapolitan pizza", "d": "나폴리 전통 방식으로 피자를 구워요"}, {"e": "🛶", "p": "ride a gondola", "d": "베네치아 물길에서 곤돌라를 타요"}], "go": "Italy"}, {"f": "🇬🇧", "en": "THE UK", "ko": "영국", "c": "#1f4ea3", "items": [{"e": "🫖", "p": "have afternoon tea", "d": "홍차와 스콘으로 애프터눈 티를 즐겨요"}, {"e": "🎶", "p": "play the bagpipes", "d": "스코틀랜드 전통 악기 백파이프를 불어요"}, {"e": "💂", "p": "watch the Changing of the Guard", "d": "버킹엄 궁전 근위병 교대식을 봐요"}], "go": "the UK"}, {"f": "🇳🇱", "en": "THE NETHERLANDS", "ko": "네덜란드", "c": "#e8731c", "items": [{"e": "👞", "p": "wear wooden shoes", "d": "나무로 만든 전통 신발 클롬펀을 신어요"}, {"e": "🌬️", "p": "visit a windmill", "d": "옛날 풍차에 들어가 구경해요"}, {"e": "🧡", "p": "wear orange on King’s Day", "d": "왕의 날에 주황색 옷을 입고 축제를 즐겨요"}], "go": "the Netherlands"}, {"f": "🇪🇬", "en": "EGYPT", "ko": "이집트", "c": "#c8962e", "items": [{"e": "📜", "p": "write my name in hieroglyphs", "d": "고대 이집트 상형 문자로 내 이름을 써요"}, {"e": "⛵", "p": "ride a felucca", "d": "나일강에서 전통 돛단배 펠루카를 타요"}, {"e": "💃", "p": "watch a tanoura dance", "d": "치마를 빙글빙글 돌리는 타누라 춤을 봐요"}], "go": "Egypt"}, {"f": "🇦🇺", "en": "AUSTRALIA", "ko": "호주", "c": "#c8502e", "items": [{"e": "🎨", "p": "make a dot painting", "d": "원주민 전통 점 그림을 그려요"}, {"e": "🪃", "p": "throw a boomerang", "d": "원주민의 전통 도구 부메랑을 던져요"}, {"e": "🎵", "p": "listen to the didgeridoo", "d": "원주민 전통 악기 디저리두 소리를 들어요"}], "go": "Australia"}, {"f": "🇺🇸", "en": "THE USA", "ko": "미국", "c": "#b8323c", "items": [{"e": "🦃", "p": "eat turkey on Thanksgiving", "d": "추수감사절에 가족과 칠면조 요리를 먹어요"}, {"e": "🤠", "p": "dance a square dance", "d": "네 쌍이 짝을 지어 스퀘어 댄스를 춰요"}, {"e": "🧵", "p": "make a patchwork quilt", "d": "천 조각을 이어 퀼트 이불을 만들어요"}], "go": "the USA"}, {"f": "🇨🇦", "en": "CANADA", "ko": "캐나다", "c": "#d0342c", "items": [{"e": "🍁", "p": "make maple taffy on snow", "d": "눈 위에 메이플 시럽을 부어 사탕을 만들어요"}, {"e": "🪨", "p": "build an inukshuk", "d": "이누이트처럼 돌을 쌓아 이눅슈크를 만들어요"}, {"e": "❄️", "p": "go snowshoeing", "d": "원주민이 쓰던 설피를 신고 눈길을 걸어요"}], "go": "Canada"}, {"f": "🇲🇽", "en": "MEXICO", "ko": "멕시코", "c": "#1f8a5a", "items": [{"e": "🪅", "p": "hit a piñata", "d": "사탕이 든 피냐타를 막대로 쳐요"}, {"e": "🎉", "p": "make papel picado", "d": "‘죽은 자의 날’ 축제용 종이 깃발을 오려요"}, {"e": "🎺", "p": "listen to mariachi music", "d": "전통 악단 마리아치의 노래를 들어요"}], "go": "Mexico"}, {"f": "🇮🇳", "en": "INDIA", "ko": "인도", "c": "#e07b1a", "items": [{"e": "🎨", "p": "throw colored powder at Holi", "d": "봄 축제 홀리에 색 가루를 뿌려요"}, {"e": "🪔", "p": "light lamps on Diwali", "d": "빛의 축제 디왈리에 작은 등불을 밝혀요"}, {"e": "👗", "p": "wear a sari", "d": "긴 천을 둘러 입는 전통 옷 사리를 입어요"}], "go": "India"}, {"f": "🇻🇳", "en": "VIETNAM", "ko": "베트남", "c": "#c8302c", "items": [{"e": "👗", "p": "wear an ao dai", "d": "전통 옷 아오자이를 입고 논라 모자를 써요"}, {"e": "🎭", "p": "watch a water puppet show", "d": "물 위에서 펼쳐지는 수상 인형극을 봐요"}, {"e": "🍃", "p": "make banh chung", "d": "설날 뗏에 찹쌀 떡 바잉쯩을 만들어요"}], "go": "Vietnam"}, {"f": "🇨🇳", "en": "CHINA", "ko": "중국", "c": "#c62f2f", "items": [{"e": "🦁", "p": "watch a lion dance", "d": "춘절에 사자춤 공연을 봐요"}, {"e": "🥟", "p": "make dumplings", "d": "가족과 함께 만두 자오쯔를 빚어요"}, {"e": "✂️", "p": "make paper cuttings", "d": "붉은 종이를 오려 전지 작품을 만들어요"}], "go": "China"}, {"f": "🇯🇵", "en": "JAPAN", "ko": "일본", "c": "#c93a4a", "items": [{"e": "👘", "p": "wear a kimono", "d": "전통 옷 기모노를 입어요"}, {"e": "🦢", "p": "fold origami", "d": "종이를 접어 학과 동물을 만들어요"}, {"e": "🍵", "p": "join a tea ceremony", "d": "다도 체험에서 말차를 마셔요"}], "go": "Japan"}, {"f": "🇨🇭", "en": "SWITZERLAND", "ko": "스위스", "c": "#d22f2f", "items": [{"e": "📯", "p": "play the alphorn", "d": "길이가 3m나 되는 나무 나팔 알프호른을 불어요"}, {"e": "🧀", "p": "eat cheese fondue", "d": "녹인 치즈에 빵을 찍어 먹는 퐁뒤를 먹어요"}, {"e": "🐄", "p": "watch a cow parade", "d": "꽃으로 꾸민 소들이 산에서 내려오는 축제를 봐요"}], "go": "Switzerland"}, {"f": "🇫🇷", "en": "FRANCE", "ko": "프랑스", "c": "#2c4fa0", "items": [{"e": "🥐", "p": "bake croissants", "d": "버터 향 가득한 크루아상을 구워요"}, {"e": "👑", "p": "eat a king cake", "d": "새해에 갈레트 데 루아를 먹고 숨은 인형을 찾아요"}, {"e": "🎆", "p": "watch fireworks on Bastille Day", "d": "7월 14일 혁명 기념일 불꽃놀이를 봐요"}], "go": "France"}, {"f": "🇷🇺", "en": "RUSSIA", "ko": "러시아", "c": "#2c5aa8", "items": [{"e": "🪆", "p": "paint a matryoshka doll", "d": "인형 속에 인형이 든 마트료시카를 색칠해요"}, {"e": "🥞", "p": "eat blini at Maslenitsa", "d": "봄맞이 축제 마슬레니차에 팬케이크 블리니를 먹어요"}, {"e": "🪕", "p": "play the balalaika", "d": "세모난 현악기 발랄라이카를 연주해요"}], "go": "Russia"}, {"f": "🇪🇸", "en": "SPAIN", "ko": "스페인", "c": "#d8a21c", "items": [{"e": "💃", "p": "dance flamenco", "d": "손뼉과 발 구르기로 플라멩코를 춰요"}, {"e": "🥘", "p": "make paella", "d": "커다란 팬에 쌀 요리 파에야를 만들어요"}, {"e": "🍅", "p": "join La Tomatina", "d": "토마토를 던지는 라 토마티나 축제에 참여해요"}], "go": "Spain"}];
+const NAMES = ["Happy Tour","Sunny Travel","Rainbow Trip","Star Travel","Dream Tour","Fun World Travel"];
+const ENDS = [["It will be fun!","재미있을 거예요!"],["Come with us!","우리와 함께 가요!"],["You will love it!","분명 마음에 들 거예요!"],["Let’s go together!","함께 떠나요!"]];
+const blank = () => ({ c:-1, ag:"", mem:"", acts:[], own:[], end:0, endOwn:"", votes:{}, photo:null });
+let S = blank();
+try{ const d = JSON.parse(localStorage.getItem("cultureAd.v1")||"null"); if (d && typeof d.c === "number") S = Object.assign(blank(), d); }catch(e){}
+let photo = null;
+const save = () => { try{ localStorage.setItem("cultureAd.v1", JSON.stringify(S)); }catch(e){ try{ localStorage.setItem("cultureAd.v1", JSON.stringify(Object.assign({}, S, {photo:null}))); }catch(_){} } };
+const C = () => COUNTRIES[S.c];
+const items = () => S.c < 0 ? [] : C().items.concat(S.own.filter(o => o.c === S.c));
+const ro = w => { const c = w.charCodeAt(w.length-1) - 0xAC00; const j = c % 28; return (c < 0 || j === 0 || j === 8) ? "로" : "으로"; };
+const sent = p => `We will ${p}.`;
+const endLine = () => { const o = (S.endOwn||"").trim(); return o ? [/[.!?]$/.test(o) ? o : o + "!", ""] : ENDS[S.end]; };
+const headline = () => S.c < 0 ? "Let’s go!" : `Let’s go to ${C().go}!`;
+
+function renderFlags(){
+  $("flags").innerHTML = COUNTRIES.map((c,i) => `<button class="fl" type="button" data-i="${i}" aria-pressed="${S.c===i}"><span class="e">${c.f}</span><span>${esc(c.ko)}</span></button>`).join("");
+  $("flags").querySelectorAll(".fl").forEach(b => b.onclick = () => { const i = +b.dataset.i; if (S.c !== i){ S.c = i; S.acts = []; } renderAll(); });
+}
+function renderNames(){
+  $("names").innerHTML = NAMES.map(n => `<button class="chip" type="button" data-n="${esc(n)}" aria-pressed="${S.ag===n}"><b>${esc(n)}</b></button>`).join("");
+  $("names").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.ag = b.dataset.n; $("agIn").value = ""; renderAll(); });
+}
+function renderActs(){
+  $("acts").innerHTML = items().map(x => { const i = S.acts.indexOf(x.p); return `<button class="chip" type="button" data-p="${esc(x.p)}" aria-pressed="${i>=0}">${i>=0?`<span class="num">${i+1}</span>`:""}<span class="e">${x.e}</span><span><b>${esc(sent(x.p))}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</span></button>`; }).join("") || `<p class="hint" style="margin:0">먼저 나라를 골라요.</p>`;
+  $("acts").querySelectorAll(".chip").forEach(b => b.onclick = () => toggleAct(b.dataset.p));
+}
+function toggleAct(p){
+  const i = S.acts.indexOf(p);
+  if (i >= 0){ S.acts.splice(i,1); const o = S.own.findIndex(x => x.c === S.c && x.p === p); if (o >= 0){ S.own.splice(o,1); $("actIn").value = p; } }
+  else if (S.acts.length < 3) S.acts.push(p);
+  renderAll();
+}
+function addOwn(){
+  const v = $("actIn").value.trim().replace(/^we\s+will\s+/i,"").replace(/[.!?]+$/,"").trim();
+  if (!v || S.c < 0) return;
+  if (!items().some(x => x.p === v)) S.own.push({c:S.c, e:"⭐", p:v, d:""});
+  if (!S.acts.includes(v) && S.acts.length < 3) S.acts.push(v);
+  $("actIn").value = ""; renderAll();
+}
+function renderEnds(){
+  const own = (S.endOwn||"").trim();
+  $("ends").innerHTML = ENDS.map(([e,k],i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${!own && S.end===i}"><span><b>${esc(e)}</b><small>${esc(k)}</small></span></button>`).join("");
+  $("ends").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.end = +b.dataset.i; S.endOwn = ""; $("endIn").value = ""; renderAll(); });
+}
+
+// ---------- ad slide ----------
+function drawSlide(cv){
+  const g = cv.getContext("2d"), W = 1600, H = 900;
+  const F = {en:'"Nunito","Segoe UI",Arial,sans-serif', kr:'"Jua","Malgun Gothic",sans-serif', emo:'"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'};
+  const rr = (x,y,w,h,r) => { g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const wrap = (t, font, mw) => { g.font = font; const out = []; let cur = ""; t.split(" ").forEach(w => { const s = cur ? cur + " " + w : w; if (g.measureText(s).width > mw && cur){ out.push(cur); cur = w; } else cur = s; }); if (cur) out.push(cur); return out; };
+  const col = S.c < 0 ? "#e2572d" : C().c;
+  const vote = cv.id === "cv3", rects = [];
+  g.setTransform(1,0,0,1,0,0); g.textBaseline = "alphabetic";
+  g.fillStyle = col; g.fillRect(0,0,W,H);
+  g.fillStyle = "rgba(255,255,255,.07)"; for (let i = 0; i < 9; i++){ g.beginPath(); g.arc(1500 - i*40, -60 + i*30, 260 + i*70, 0, 7); g.fill(); }
+  // picture panel
+  const px = 60, py = 60, pw = 640, ph = 780;
+  g.save(); g.shadowColor = "rgba(0,0,0,.25)"; g.shadowOffsetY = 12; rr(px,py,pw,ph,40); g.fillStyle = "#fff"; g.fill(); g.restore();
+  g.save(); rr(px+16,py+16,pw-32,ph-32,28); g.clip();
+  if (photo){ const r = Math.max((pw-32)/photo.width, (ph-32)/photo.height); const w = photo.width*r, h = photo.height*r; g.drawImage(photo, px+16+((pw-32)-w)/2, py+16+((ph-32)-h)/2, w, h); }
+  else { g.fillStyle = "#f6efe6"; g.fillRect(px,py,pw,ph); g.textAlign = "center"; g.font = `300px ${F.emo}`; g.fillText(S.c < 0 ? "🌏" : C().f, px+pw/2, py+ph/2+90);
+    g.font = `28px ${F.kr}`; g.fillStyle = "#a8988a"; g.fillText("사진을 넣으면 여기에 보여요", px+pw/2, py+90); }
+  g.restore();
+  // stamp
+  g.save(); g.translate(px+pw-60, py+ph-40); g.rotate(-.25); g.strokeStyle = "#fff"; g.lineWidth = 8; g.fillStyle = col; g.beginPath(); g.arc(0,0,92,0,7); g.fill(); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(0,0,76,0,7); g.stroke();
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `900 24px ${F.en}`; g.fillText("CULTURE", 0, -12); g.fillText("TOUR", 0, 20); g.font = `30px ${F.emo}`; g.fillText("✈️", 0, 60); g.restore();
+  // text side
+  const tx = 760, tw = W - tx - 70;
+  const ag = (S.ag || "").trim() || "Our Travel Agency";
+  g.textAlign = "left"; g.font = `900 34px ${F.en}`; const aw = Math.min(g.measureText(ag).width + 96, tw);
+  rr(tx, 70, aw, 64, 32); g.fillStyle = "#fff"; g.fill(); g.fillStyle = col; g.font = `30px ${F.emo}`; g.fillText("✈", tx+22, 114); g.font = `900 34px ${F.en}`; g.fillText(ag, tx+66, 114, aw-84);
+  let fs = 92, hl; do { hl = wrap(headline(), `900 ${fs}px ${F.en}`, tw); if (hl.length <= 2) break; fs -= 6; } while (fs > 54);
+  g.fillStyle = "#fff"; g.font = `900 ${fs}px ${F.en}`; let y = 160 + fs; hl.forEach(l => { g.fillText(l, tx, y); y += fs * 1.05; });
+  y += 10;
+  const acts = S.acts.length ? S.acts : [];
+  const list = acts.map(p => ({ p, e: (items().find(x => x.p === p) || {}).e || "⭐" }));
+  if (!list.length){ g.font = `30px ${F.kr}`; g.fillStyle = "rgba(255,255,255,.8)"; g.fillText("체험을 고르면 여기에 나와요", tx, y + 40); y += 90; }
+  let ifs = 40, plan;
+  const layout = fs2 => list.map(x => { const lines = wrap(sent(x.p), `800 ${fs2}px ${F.en}`, tw - 110 - (vote ? 150 : 0)); return {x, lines, h: Math.max(fs2 * 2.3, 26 + lines.length * fs2 * 1.2)}; });
+  do { plan = layout(ifs); const tot = plan.reduce((a, r) => a + r.h + 14, 0); if (y + tot + 62 <= 806) break; ifs -= 2; } while (ifs > 26);
+  plan.forEach(({x, lines, h}) => {
+    rr(tx, y, tw, h, 24); g.fillStyle = "rgba(255,255,255,.94)"; g.fill();
+    g.font = `${Math.round(ifs * 1.3)}px ${F.emo}`; g.textAlign = "center"; g.fillStyle = "#000"; g.fillText(x.e, tx + 54, y + h/2 + ifs * .45);
+    g.textAlign = "left"; g.fillStyle = "#2a2320"; g.font = `800 ${ifs}px ${F.en}`; let ly = y + h/2 - (lines.length-1) * ifs * .6 + ifs * .35; lines.forEach(l => { g.fillText(l, tx + 104, ly); ly += ifs * 1.2; });
+    rects.push({p: x.p, x: tx, y, w: tw, h});
+    if (vote){ const n = (S.votes || {})[x.p] || 0; const bw = 128, bx = tx + tw - bw - 14, bh = Math.min(64, h - 20), by = y + (h - bh) / 2;
+      rr(bx, by, bw, bh, bh / 2); g.fillStyle = n ? "#e5484d" : "#f3e6e6"; g.fill();
+      g.textAlign = "center"; g.font = `${Math.round(bh * .5)}px ${F.emo}`; g.fillText("❤️", bx + 38, by + bh * .68);
+      g.font = `900 ${Math.round(bh * .55)}px ${F.en}`; g.fillStyle = n ? "#fff" : "#b98a8a"; g.fillText(String(n), bx + 90, by + bh * .7); g.textAlign = "left"; }
+    y += h + 14;
+  });
+  const EL = endLine(); let efs = 54; g.font = `900 ${efs}px ${F.en}`; while (g.measureText(EL[0]).width > tw && efs > 30){ efs -= 2; g.font = `900 ${efs}px ${F.en}`; }
+  g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = "#fff"; g.fillText(EL[0], tx, Math.min(y + 62, 806)); g.restore();
+  const mem = (S.mem||"").trim(); if (mem){ g.font = `700 26px ${F.en}`; g.fillStyle = "rgba(255,255,255,.9)"; g.fillText("Guides: " + mem, tx, 862, tw); }
+  cv._rects = rects;
+}
+const redraw = () => { drawSlide($("cv")); if (!$("final").hidden) drawSlide($("cv2")); if (!$("show").hidden) drawSlide($("cv3")); };
+
+function renderAll(){
+  renderFlags(); renderNames(); renderActs(); renderEnds();
+  const has = S.c >= 0, named = !!(S.ag||"").trim(), two = S.acts.length >= 2;
+  $("s1").classList.toggle("done", has);
+  $("s2").classList.toggle("off", !has); $("s2").classList.toggle("done", has && named);
+  $("s3").classList.toggle("off", !has || !named); $("s3").classList.toggle("done", two);
+  $("s4").classList.toggle("off", !two); $("s4").classList.toggle("done", two);
+  $("doneBtn").disabled = !(has && named && two);
+  redraw(); save();
+}
+
+// ---------- photo ----------
+$("photoIn").addEventListener("change", () => {
+  const f = $("photoIn").files && $("photoIn").files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, 1280 / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); S.photo = c.toDataURL("image/jpeg", .85); setPhoto(S.photo); save(); }; im.src = rd.result; };
+  rd.readAsDataURL(f);
+});
+function setPhoto(url){ if (!url){ photo = null; $("thumb").hidden = true; $("photoDel").hidden = true; redraw(); return; } const im = new Image(); im.onload = () => { photo = im; $("thumb").src = url; $("thumb").hidden = false; $("photoDel").hidden = false; redraw(); }; im.src = url; }
+$("photoDel").onclick = () => { photo = null; S.photo = null; save(); $("photoIn").value = ""; $("thumb").hidden = true; $("photoDel").hidden = true; redraw(); };
+
+// ---------- final ----------
+let pick = 0;
+const finalLines = () => {
+  const ag = (S.ag || "").trim() || "our travel agency";
+  const p = S.acts[Math.min(pick, S.acts.length - 1)] || "";
+  return [
+    {w:"g", en:`Welcome to ${ag}!`, ko:`${ag}에 오신 걸 환영해요!`},
+    {w:"g", en: headline(), ko: S.c < 0 ? "" : `${C().ko}${ro(C().ko)} 떠나요!`},
+  ].concat(S.acts.map(a => { const it = items().find(x => x.p === a); return {w:"g", en: sent(a), ko: it && it.d ? it.d : ""}; })).concat([
+    {w:"g", en:"What do you want to do?", ko:"무엇을 하고 싶어요?"},
+    {w:"t", en:"I want to ________.", ko:"여행자가 하고 싶은 체험을 골라 즉석에서 대답해요.", blank:true},
+    {w:"g", en:"OK! Let’s ________ together.", ko:"여행자가 고른 체험을 넣어 대답해요.", blank:true},
+    {w:"g", en: endLine()[0], ko: endLine()[1]},
+  ]);
+};
+function renderScript(){
+  $("pickrow").hidden = true;
+  $("lines").innerHTML = finalLines().map((x,i) => `<li data-i="${i}">${x.blank ? `<span class="spk" style="display:grid;place-items:center" aria-hidden="true">💬</span>` : `<button class="spk" type="button" data-i="${i}" aria-label="듣기">🔊</button>`}<span class="who ${x.w}">${x.w === "g" ? "🧭 가이드" : "🧳 여행자"}</span><div><div class="t">${esc(x.en)}</div>${x.ko?`<div class="k">${esc(x.ko)}</div>`:""}</div></li>`).join("");
+}
+function openFinal(){
+  $("maker").hidden = true; $("final").hidden = false;
+  pick = 0; renderScript();
+  $("copyMsg").textContent = "광고 웹앱으로 저장하면, 다음 시간에 그 파일을 열어 바로 발표하고 하트 투표를 이어갈 수 있어요."; const ib = $("imgBox"); if (ib) ib.remove();
+  setupListen(); redraw(); scrollTo(0,0);
+}
+const TTS = { voices: [], voice: null, ok: typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined" };
+const vscore = v => (/natural/i.test(v.name)?10:0) + (/online/i.test(v.name)?3:0) + (/google/i.test(v.name)?6:0) + (/^en[-_]US/i.test(v.lang)?2:/^en[-_]GB/i.test(v.lang)?1:0);
+function loadVoices(){
+  if (!TTS.ok) return;
+  TTS.voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)).sort((a,b) => vscore(b) - vscore(a));
+  let saved = null; try{ saved = localStorage.getItem("cultureAdVoice"); }catch(e){}
+  TTS.voice = TTS.voices.find(v => v.name === saved) || TTS.voices[0] || null;
+  $("voiceSel").innerHTML = TTS.voices.map(v => `<option value="${esc(v.name)}"${TTS.voice && v.name === TTS.voice.name ? " selected" : ""}>${esc(v.name.replace(/^Microsoft\s+/,"").replace(/\s*-\s*English.*$/,""))} (${esc(v.lang)})</option>`).join("");
+  $("vnote").textContent = !TTS.voices.length ? "이 기기에는 영어 음성이 없어요." : (TTS.voice && /natural|google/i.test(TTS.voice.name) ? "" : "크롬이나 엣지에서 열면 더 자연스러운 목소리로 들을 수 있어요.");
+}
+function speak(t, done){ const u = new SpeechSynthesisUtterance(t.replace(/’/g,"'")); if (TTS.voice){ u.voice = TTS.voice; u.lang = TTS.voice.lang; } else u.lang = "en-US"; u.rate = .88; u.onend = u.onerror = () => done && done(); speechSynthesis.speak(u); }
+const mark = i => document.querySelectorAll("#lines li").forEach(li => li.classList.toggle("talk", +li.dataset.i === i));
+function setupListen(){
+  if (!TTS.ok){ document.querySelector(".voice").innerHTML = "<span>이 브라우저는 읽어 주기를 지원하지 않아요.</span>"; document.querySelectorAll(".spk").forEach(b => b.remove()); return; }
+  loadVoices(); const texts = finalLines().map(x => x.blank ? "" : x.en);
+  $("voiceSel").onchange = e => { TTS.voice = TTS.voices.find(v => v.name === e.target.value) || TTS.voice; try{ localStorage.setItem("cultureAdVoice", TTS.voice.name); }catch(_){} };
+  document.querySelectorAll(".spk").forEach(b => b.onclick = () => { const i = +b.dataset.i; speechSynthesis.cancel(); mark(i); speak(texts[i], () => mark(-1)); });
+  $("playAll").onclick = () => { speechSynthesis.cancel(); let i = 0; const next = () => { while (i < texts.length && !texts[i]) i++; if (i >= texts.length){ mark(-1); return; } mark(i); speak(texts[i], () => { i++; setTimeout(next, 450); }); }; next(); };
+}
+if (TTS.ok){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function copyImage(){
+  const msg = $("copyMsg"), btn = $("copyBtn"); btn.disabled = true; msg.textContent = "이미지를 만드는 중이에요…";
+  const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 900;
+  const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  const cvP = ready.then(() => { drawSlide(cv); return cv; });
+  const blobP = cvP.then(c => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/png")));
+  let tried; try{ tried = navigator.clipboard.write([new ClipboardItem({"image/png": blobP})]); }catch(e){ tried = Promise.reject(e); }
+  tried.then(() => { msg.textContent = "✅ 복사됐어요! 붙여 넣을 곳에서 Ctrl+V(길게 눌러 붙여넣기)로 붙여 넣으세요."; })
+    .catch(() => cvP.then(c => {
+      msg.innerHTML = "이 기기에서는 바로 복사가 안 돼요. 아래 그림을 <b>마우스 오른쪽 버튼 → 이미지 복사</b>하거나, 태블릿은 <b>길게 눌러 복사</b>해 주세요.";
+      let box = $("imgBox"); if (!box){ box = document.createElement("div"); box.id = "imgBox"; box.className = "imgbox"; msg.after(box); }
+      box.innerHTML = `<img src="${c.toDataURL("image/png")}" alt="우리 여행사 광고 이미지">`;
+    }).catch(() => { msg.textContent = "이미지를 만들지 못했어요. 화면을 캡처해서 올려 주세요."; }))
+    .finally(() => { btn.disabled = false; });
+}
+function openShow(){ $("show").hidden = false; drawSlide($("cv3")); try{ const p = $("show").requestFullscreen && $("show").requestFullscreen(); if (p && p.catch) p.catch(() => {}); }catch(e){} }
+function closeShow(){ $("show").hidden = true; try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
+
+// ---------- save as image ----------
+function drawTalk(){
+  const W = 1600, P = 70, F = {en:'"Nunito","Segoe UI",Arial,sans-serif', kr:'"Jua","Malgun Gothic",sans-serif', ko:'"Gowun Dodum","Malgun Gothic",sans-serif', emo:'"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'};
+  const cv = document.createElement("canvas"), g = cv.getContext("2d");
+  const wrap = (t, font, mw) => { g.font = font; const out = []; let cur = ""; t.split(" ").forEach(w => { const s = cur ? cur + " " + w : w; if (g.measureText(s).width > mw && cur){ out.push(cur); cur = w; } else cur = s; }); if (cur) out.push(cur); return out; };
+  const rr = (x,y,w,h,r) => { g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const L = finalLines(), tx = P + 210, tw = W - tx - P;
+  const rows = L.map(x => { const en = wrap(x.en, `800 40px ${F.en}`, tw), ko = x.ko ? wrap(x.ko, `26px ${F.ko}`, tw) : []; return {x, en, ko, h: 36 + en.length * 50 + ko.length * 36}; });
+  const H = 210 + rows.reduce((a, r) => a + r.h + 16, 0) + 50;
+  cv.width = W; cv.height = H;
+  const col = S.c < 0 ? "#e2572d" : C().c;
+  g.fillStyle = "#fff8ef"; g.fillRect(0, 0, W, H);
+  g.fillStyle = col; g.fillRect(0, 0, W, 170);
+  g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; g.textAlign = "left";
+  g.font = `900 60px ${F.en}`; g.fillText("Guide & Traveler Talk", P, 92);
+  g.font = `30px ${F.kr}`; g.fillText(`${(S.ag || "").trim()} · ${S.c < 0 ? "" : C().ko} 여행 · 가이드와 여행자의 대화`, P, 142);
+  let y = 210;
+  rows.forEach(({x, en, ko, h}) => {
+    rr(P, y, W - 2 * P, h, 24); g.fillStyle = x.w === "g" ? "#ffffff" : "#eaf2ff"; g.fill(); g.strokeStyle = "#efdcc4"; g.lineWidth = 2; g.stroke();
+    rr(P + 24, y + 24, 160, 48, 24); g.fillStyle = x.w === "g" ? col : "#3b74d6"; g.fill();
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `24px ${F.kr}`; g.fillText(x.w === "g" ? "가이드" : "여행자", P + 104, y + 57); g.textAlign = "left";
+    let ly = y + 60; g.fillStyle = "#2a2320"; g.font = `800 40px ${F.en}`; en.forEach(l => { g.fillText(l, tx, ly); ly += 50; });
+    g.fillStyle = "#76685c"; g.font = `26px ${F.ko}`; ko.forEach(l => { g.fillText(l, tx, ly - 6); ly += 36; });
+    y += h + 16;
+  });
+  return cv;
+}
+function saveCanvas(make, label){
+  const msg = $("copyMsg"); const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  const dlP = window.claude && window.claude.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+  const showImg = (url, note) => { msg.innerHTML = note; let box = $("imgBox"); if (!box){ box = document.createElement("div"); box.id = "imgBox"; box.className = "imgbox"; msg.after(box); } box.innerHTML = `<img src="${url}" alt="${esc(label)} 이미지">`; };
+  const fallbackNote = "저장이 안 됐다면 아래 그림을 <b>길게 눌러(마우스 오른쪽 버튼)</b> 저장해요.";
+  ready.then(async () => {
+    const cv = make(); const url = cv.toDataURL("image/png");
+    const name = `${((S.ag || "").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "_")) || "travel"}_${label === "대화" ? "talk" : "ad"}.png`;
+    const dl = await dlP;
+    if (dl){
+      const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+      try { await dl.save({filename: name, data: blob}); msg.innerHTML = `✅ <b>${esc(name)}</b> 파일로 저장했어요.`; const b = $("imgBox"); if (b) b.remove(); }
+      catch(e){ if (e && e.code === "declined") msg.textContent = "저장을 취소했어요."; else showImg(url, "이 화면에서는 바로 저장이 안 돼요. " + fallbackNote); }
+      return;
+    }
+    try { const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch(e){}
+    showImg(url, `✅ <b>${esc(name)}</b> 파일로 저장했어요. 다운로드 폴더를 확인해요. ` + fallbackNote);
+  });
+}
+$("saveTalk").onclick = () => saveCanvas(drawTalk, "대화");
+
+// ---------- save / load as a web app ----------
+const safeName = t => (t || "").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "_");
+function buildAdApp(){
+  const cIdx = S.c, country = C();
+  const st = JSON.parse(JSON.stringify(Object.assign({}, S, {c:0, votes:{}, photo:null})));
+  st.own = (S.own || []).filter(o => o.c === cIdx).map(o => Object.assign({}, o, {c:0}));
+  const data = {v:1, id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), S: st, country, photo: S.photo || null, ENDS};
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const fns = [`const C = ${C};`, `const items = ${items};`, `const sent = ${sent};`, `const endLine = ${endLine};`, `const headline = ${headline};`, String(drawSlide)].join("\n");
+  const title = `${(S.ag || "").trim()} · ${country.ko} 여행 광고`;
+  const app = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap">
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:"Jua","Malgun Gothic",sans-serif}#wrap{position:fixed;inset:0;display:grid;place-items:center}canvas{width:min(100vw,177.78vh);height:auto;cursor:pointer;display:block}
+.bt{position:fixed;top:12px;border:0;border-radius:12px;padding:10px 14px;background:#ffffffd9;font:16px "Jua","Malgun Gothic",sans-serif;cursor:pointer;z-index:2}#rs{left:12px}#fs{right:12px}
+#tip{position:fixed;left:50%;top:12px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:12px;background:#000000aa;color:#fff;font-size:18px;white-space:nowrap;z-index:2}</style></head>
+<body><div id="wrap"><canvas id="cv3" width="1600" height="900" aria-label="여행 광고"></canvas></div><button class="bt" id="rs" type="button">♡ 투표 초기화</button><button class="bt" id="fs" type="button">⛶ 전체화면</button><p id="tip">❤️ 여행자는 하고 싶은 체험을 눌러 투표해요!</p>
+<script type="application/json" id="adData">${json}<\/script>
+<script>
+{
+const D = JSON.parse(document.getElementById("adData").textContent);
+let S = D.S; const COUNTRIES = [D.country]; const ENDS = D.ENDS; let photo = null;
+const KEY = "adVotes:" + D.id;
+try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v) S.votes = v; } catch(e){}
+const saveV = () => { try { localStorage.setItem(KEY, JSON.stringify(S.votes)); } catch(e){} };
+${fns}
+const cv = document.getElementById("cv3"); const draw = () => drawSlide(cv);
+if (D.photo){ const im = new Image(); im.onload = () => { photo = im; draw(); }; im.src = D.photo; }
+cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); const sx = (e.clientX - r.left) * 1600 / r.width, sy = (e.clientY - r.top) * 900 / r.height;
+  const hit = (cv._rects || []).find(q => sx >= q.x && sx <= q.x + q.w && sy >= q.y && sy <= q.y + q.h); if (!hit) return;
+  S.votes = S.votes || {}; S.votes[hit.p] = (S.votes[hit.p] || 0) + 1; saveV(); draw(); pop(); });
+document.getElementById("rs").onclick = () => { S.votes = {}; saveV(); draw(); };
+document.getElementById("fs").onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch(e){} };
+let ac; function pop(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); [880, 1175].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f; const t = ac.currentTime + i * .07; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .18); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .2); }); } catch(_){} }
+draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+}
+<\/script></body></html>`;
+  return {app, name: `${safeName(S.ag) || "travel"}_${safeName(country.go)}_ad.html`};
+}
+async function saveApp(){
+  const msg = $("copyMsg"); const {app, name} = buildAdApp();
+  const dl = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
+  if (dl){
+    try { await dl.save({filename: name, data: app}); msg.innerHTML = `✅ <b>${esc(name)}</b> 파일로 저장했어요. 다음 시간에 이 파일을 열면 광고와 하트 투표가 바로 나와요.`; }
+    catch(e){ msg.textContent = e && e.code === "declined" ? "저장을 취소했어요." : "이 화면에서는 저장이 안 돼요. 학급 사이트(깃허브)에서 열어 저장해 주세요."; }
+    return;
+  }
+  try { const url = URL.createObjectURL(new Blob([app], {type:"text/html"})); const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    msg.innerHTML = `✅ <b>${esc(name)}</b> 파일로 저장했어요. 다운로드 폴더에서 열면 광고와 하트 투표가 바로 나와요.`; }
+  catch(e){ msg.textContent = "저장하지 못했어요. 다시 눌러 주세요."; }
+}
+$("saveApp").onclick = saveApp;
+$("loadIn").addEventListener("change", () => {
+  const f = $("loadIn").files && $("loadIn").files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const m = String(rd.result).match(/<script type="application\/json" id="adData">([\s\S]*?)<\/script>/); if (!m) throw 0;
+      const D = JSON.parse(m[1]); const idx = COUNTRIES.findIndex(c => c.en === D.country.en); if (idx < 0) throw 0;
+      S = Object.assign(blank(), D.S, {c: idx, votes: {}, photo: D.photo || null}); S.own = (D.S.own || []).map(o => Object.assign({}, o, {c: idx}));
+      $("agIn").value = NAMES.includes(S.ag) ? "" : S.ag; $("memIn").value = S.mem || ""; $("endIn").value = S.endOwn || "";
+      setPhoto(S.photo); renderAll(); if (S.acts.length >= 2) openFinal();
+    } catch(e){ $("loadIn").value = ""; const p = document.querySelector(".top p"); if (p) p.textContent = "⚠️ 이 앱에서 저장한 광고 웹앱 파일(.html)만 불러올 수 있어요."; }
+    $("loadIn").value = "";
+  };
+  rd.readAsText(f);
+});
+
+// ---------- events ----------
+$("agIn").value = NAMES.includes(S.ag) ? "" : S.ag;
+$("agIn").addEventListener("input", () => { S.ag = $("agIn").value.slice(0,24); renderNames(); renderAll(); $("agIn").focus(); });
+$("memIn").value = S.mem;
+$("memIn").addEventListener("input", () => { S.mem = $("memIn").value.slice(0,60); redraw(); save(); });
+$("actBtn").onclick = addOwn;
+$("actIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); addOwn(); } });
+$("endIn").value = S.endOwn || "";
+$("endIn").addEventListener("input", () => { S.endOwn = $("endIn").value.slice(0,40); renderEnds(); redraw(); save(); });
+$("doneBtn").onclick = openFinal;
+$("editBtn").onclick = () => { if (TTS.ok) speechSynthesis.cancel(); $("final").hidden = true; $("maker").hidden = false; redraw(); };
+$("resetBtn").onclick = () => { S = blank(); photo = null; setPhoto(null); ["agIn","memIn","actIn","endIn"].forEach(id => $(id).value = ""); $("photoIn").value = ""; $("thumb").hidden = true; $("photoDel").hidden = true; renderAll(); scrollTo(0,0); };
+$("showBtn").onclick = openShow;
+$("closeShow").onclick = closeShow;
+$("cv3").addEventListener("click", e => {
+  const cv = $("cv3"), r = cv.getBoundingClientRect(); const sx = (e.clientX - r.left) * 1600 / r.width, sy = (e.clientY - r.top) * 900 / r.height;
+  const hit = (cv._rects || []).find(q => sx >= q.x && sx <= q.x + q.w && sy >= q.y && sy <= q.y + q.h);
+  if (!hit) return;
+  S.votes = S.votes || {}; S.votes[hit.p] = (S.votes[hit.p] || 0) + 1; save(); drawSlide(cv); pop();
+});
+$("voteReset").onclick = () => { S.votes = {}; save(); drawSlide($("cv3")); };
+let pac; function pop(){ try { pac = pac || new (window.AudioContext || window.webkitAudioContext)(); [880, 1175].forEach((f, i) => { const o = pac.createOscillator(), g2 = pac.createGain(); o.type = "triangle"; o.frequency.value = f; const t = pac.currentTime + i * .07; g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(.12, t + .01); g2.gain.exponentialRampToValueAtTime(.0001, t + .18); o.connect(g2).connect(pac.destination); o.start(t); o.stop(t + .2); }); } catch(_){} }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("show").hidden) closeShow(); });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !$("show").hidden) $("show").hidden = true; });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+if (S.photo) setPhoto(S.photo);
+renderAll();
+}
+</script>
+</body></html>
