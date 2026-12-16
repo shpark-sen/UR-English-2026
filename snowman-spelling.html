@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12단원 단어 익히기 - Snowman Spelling</title><meta name="claude:search" content="A solo spelling review game for a grade 5 English unit: a textbook sentence with one missing word and its full Korean translation appear, and the player types the word on the keyboard, so it doubles as English typing practice. Each correct word adds a piece to a snowman until all twelve words build the whole snowman. Includes a button that reads the whole sentence aloud, a next-letter hint and a finish time, like a spelling bee or word builder game.">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12단원 단어 익히기 - Snowman Spelling</title><meta name="claude:search" content="A solo spelling review game for a grade 5 English unit: a textbook sentence with one missing word and its full Korean translation appear, and the player types the word on the keyboard, so it doubles as English typing practice. Each correct word adds a piece to a snowman until all twelve words build the whole snowman. Before playing, students confirm they copied and memorized their bucket list. Includes a button that reads the whole sentence aloud and a finish time, like a spelling bee or word builder game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@800;900&display=swap"><style>
 :root{color-scheme:light dark;--bg:light-dark(#dcecff,#0b1830);--sky:light-dark(#bcdcff,#132a52);--card:light-dark(#ffffff,#16284d);--ink:light-dark(#1d2b4a,#eaf2ff);--mute:light-dark(#5f6f8f,#a9b8d6);--line:light-dark(#cfe0f5,#2b3f6d);--ice:light-dark(#2f80ed,#7fb5ff);--ice2:light-dark(#e6f2ff,#1d3360);--red:#e5484d;--ok:light-dark(#1f9d6b,#5fd3a3);--kr:"Jua","Malgun Gothic",sans-serif;--en:"Nunito","Segoe UI",Arial,sans-serif}
@@ -50,6 +50,11 @@ h1{margin:4px 0 0;font:900 clamp(28px,4vw,42px)/1.05 var(--en);letter-spacing:-.
 .msg{text-align:center;font-size:20px;min-height:30px}
 .msg.ok{color:var(--ok)}
 .next{align-self:center;border:0;border-radius:16px;padding:12px 34px;background:var(--red);color:#fff;font-size:22px;box-shadow:0 5px 0 #a8282c}
+.gate h2{margin:0 0 14px;font-size:28px}
+.gq{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:19px;line-height:1.35}
+.yes{flex:none;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 16px;font:20px var(--kr);min-height:46px}
+.yes[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.next:disabled{background:var(--line);box-shadow:none;color:var(--mute);cursor:default}
 .end{position:fixed;inset:0;background:#06122ad0;display:grid;place-items:center;z-index:5;padding:16px}
 .endbox{background:var(--card);border-radius:28px;padding:28px;text-align:center;max-width:460px;width:100%}
 .endbox h2{margin:0 0 6px;font-size:34px}
@@ -62,7 +67,7 @@ h1{margin:4px 0 0;font:900 clamp(28px,4vw,42px)/1.05 var(--en);letter-spacing:-.
 <div class="wrap">
   <header class="top">
     <div><span class="tag">GRADE 5 · LESSON 12 · WORD REVIEW</span><h1>Snowman Spelling</h1></div>
-    <div class="stats"><span class="stat">⛄ <b id="sDone">0</b> / 12</span><span class="stat">⏱ <b id="sTime">0:00</b></span><span class="stat">💡 <b id="sHint">0</b></span><button class="stat" type="button" id="restart">↺ 처음부터</button></div>
+    <div class="stats"><span class="stat">⛄ <b id="sDone">0</b> / 12</span><span class="stat">⏱ <b id="sTime">0:00</b></span><button class="stat" type="button" id="restart">↺ 처음부터</button></div>
   </header>
   <div class="game">
     <div class="scene">
@@ -86,7 +91,7 @@ h1{margin:4px 0 0;font:900 clamp(28px,4vw,42px)/1.05 var(--en);letter-spacing:-.
     </div>
     <div class="play">
       <div class="qhead"><div><div class="qlab">뜻을 보고 빈칸에 들어갈 단어를 써요</div><div class="mean" id="mean"></div><div class="ex" id="ex"></div></div></div>
-      <div class="tools"><button class="tool" type="button" id="say">🔊 문장 듣기</button><button class="tool" type="button" id="hint">💡 다음 글자 힌트</button></div>
+      <div class="tools"><button class="tool" type="button" id="say">🔊 문장 듣기</button></div>
       <div class="slots" id="slots"></div>
       <input class="typein" id="typeIn" type="text" inputmode="latin" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="여기에 영어로 타이핑해요" aria-label="단어 타이핑">
       <div class="msg" id="msg"></div>
@@ -94,6 +99,11 @@ h1{margin:4px 0 0;font:900 clamp(28px,4vw,42px)/1.05 var(--en);letter-spacing:-.
     </div>
   </div>
 </div>
+<div class="end gate" id="gate"><div class="endbox"><div style="font-size:52px">⛄✍️</div><h2>게임을 시작하기 전에!</h2>
+<div class="gq"><span>1. 완성한 버킷리스트를 교과서 183쪽 Step 2에 옮겨 적었나요?</span><button class="yes" type="button" data-q="0" aria-pressed="false">예</button></div>
+<div class="gq"><span>2. 나의 버킷리스트를 외웠나요?</span><button class="yes" type="button" data-q="1" aria-pressed="false">예</button></div>
+<p id="gateMsg" style="color:var(--mute);font-size:16px">두 질문에 모두 ‘예’를 눌러야 시작할 수 있어요.</p>
+<button class="next" type="button" id="startBtn" disabled>⛄ 게임 시작!</button></div></div>
 <div class="end" id="end" hidden><div class="endbox"><div style="font-size:64px">⛄🎉</div><h2>눈사람 완성!</h2><p id="endT"></p><p id="endH"></p><button class="next" type="button" id="again">🔀 다시 하기</button></div></div>
 
 <script>
@@ -142,8 +152,7 @@ function render(){
   const n = Math.max(T.length, G.typed.length);
   $("slots").innerHTML = Array.from({length: n}, (_, k) => { const c = G.typed[k]; const cls = c === undefined ? "" : c !== T[k] ? "x" : G.hintSet.includes(k) ? "h" : "f"; return `<span class="slot ${cls}">${c || ""}</span>`; }).join("");
   $("next").hidden = !G.won;
-  $("sDone").textContent = G.done; $("sHint").textContent = G.hints;
-  $("hint").disabled = G.won;
+  $("sDone").textContent = G.done;
 }
 function onType(){
   if (G.won) return;
@@ -185,7 +194,7 @@ function paintParts(){ document.querySelectorAll(".part").forEach(p => p.classLi
 const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 function showEnd(){
   $("endT").textContent = `걸린 시간 ${fmt(G.end - G.start)}`;
-  $("endH").textContent = G.hints ? `힌트 ${G.hints}번을 썼어요. 다음엔 힌트 없이 도전!` : "힌트 없이 모두 맞혔어요! 최고예요!";
+  $("endH").textContent = "12단어를 모두 맞혔어요! 최고예요!";
   $("end").hidden = false;
 }
 setInterval(() => { if (G && !G.end) $("sTime").textContent = fmt(Date.now() - G.start); }, 500);
@@ -199,16 +208,20 @@ if ("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged =
 
 const fullSent = () => fillW(WORDS[G.order[G.i]]);
 $("say").onclick = () => say(fullSent());
-$("hint").onclick = hint;
 $("typeIn").addEventListener("input", onType);
 $("next").onclick = next;
 $("restart").onclick = () => { $("end").hidden = true; newGame(); };
 $("again").onclick = () => { $("end").hidden = true; newGame(); };
 document.addEventListener("keydown", e => {
-  if (!G || !$("end").hidden) return;
+  if (!G || !$("end").hidden || !$("gate").hidden) return;
   if (e.key === "Enter" && G.won){ e.preventDefault(); next(); }
 });
-newGame();
+document.querySelectorAll(".yes").forEach(b => b.onclick = () => {
+  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+  const ok = [...document.querySelectorAll(".yes")].every(x => x.getAttribute("aria-pressed") === "true");
+  $("startBtn").disabled = !ok; $("gateMsg").textContent = ok ? "좋아요! 이제 게임을 시작해요." : "두 질문에 모두 ‘예’를 눌러야 시작할 수 있어요.";
+});
+$("startBtn").onclick = () => { $("gate").hidden = true; newGame(); };
 }
 </script>
 </body></html>
