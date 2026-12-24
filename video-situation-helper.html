@@ -73,6 +73,12 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
 .sbart{border-bottom:2px solid #bdb3c9}.sbart svg{display:block;width:100%;height:auto}
 .sbt{width:100%;border-collapse:collapse;font-size:16px}.sbt th{background:#f1ecf7;font-family:'Jua',sans-serif;font-weight:400;font-size:14px;padding:4px}.sbt td,.sbt th{border-top:1px solid #d9d0e4;padding:6px 10px;text-align:left}.sbt td:first-child,.sbt th:first-child{width:72px;border-right:1px solid #d9d0e4;color:#7a6f86}
 @media (max-width:520px){.sbgrid{grid-template-columns:1fr}}
+.pop{position:fixed;top:3vh;bottom:3vh;left:50%;transform:translateX(-50%);width:min(1080px,94vw);z-index:30;background:var(--bg);border-radius:22px;padding:0 18px 18px;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pophd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--bg);padding:14px 0 10px;margin-bottom:4px;border-bottom:2px solid var(--line)}
+.pophd b{font-size:22px;font-weight:400}
+#popBack{position:fixed;inset:0;background:rgba(20,14,35,.55);z-index:29}
+.vidbox{position:relative;width:100%;aspect-ratio:16/9;margin-top:12px;border-radius:14px;overflow:hidden;background:#000}
+.vidbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .fb{margin-top:5px;font-size:16px}.fb.ok{color:var(--ok)}.fb.no{color:var(--accent)}
 .bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 /* bank & modal */
@@ -95,7 +101,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
     <button class="tb" id="bankBtn">📘 주요 표현 모음</button>
     <button class="tb" id="wordBtn">📗 단원별 단어 모음</button>
     <button class="tb" id="sbBtn">🖼️ 스토리보드 예시</button>
-    <a class="tb" id="vidBtn" href="https://canva.link/80bgp0dnduq5lci" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;color:inherit;border-radius:14px;font-size:17px;font-family:inherit">🎬 예시 영상</a>
+    <button class="tb" id="vidBtn">🎬 예시 영상</button>
   </header>
 
   <section id="home">
@@ -105,17 +111,22 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
 
   <section id="view" hidden></section>
 
-  <section id="storyView" hidden>
+  <section id="vidView" class="pop" hidden><div class="pophd"><b>🎬 예시 영상</b><span class="sp"></span><button class="tb popx">✕ 닫기</button></div>
+    <div class="vidbox"><iframe id="vidFrame" title="예시 영상" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>
+    <div class="intro" style="margin-top:10px">영상이 보이지 않으면 <a href="https://canva.link/80bgp0dnduq5lci" target="_blank" rel="noopener">새 탭에서 열기 ↗</a></div>
+  </section>
+  <div id="popBack" hidden></div>
+  <section id="storyView" class="pop" hidden><div class="pophd"><b>🖼️ 스토리보드 예시</b><span class="sp"></span><button class="tb popx">✕ 닫기</button></div>
     <div class="intro">완성된 스토리보드 예시예요. 장면마다 <b>장소</b>를 쓰고, <b>그림</b>을 간단히 그린 뒤, 그 아래에 <b>누가 · 어떤 대사</b>를 하는지 써요. 그림 실력보다 장면이 잘 보이는 게 중요해요! <span style="color:var(--accent)">이 예시는 참고만 하고, 우리 모둠만의 이야기로 만들어요.</span></div>
     <div id="storyBoard"></div>
   </section>
 
-  <section id="wordView" hidden>
+  <section id="wordView" class="pop" hidden><div class="pophd"><b>📗 단원별 단어 모음</b><span class="sp"></span><button class="tb popx">✕ 닫기</button></div>
     <div class="intro">상황에 필요한 단원별 주요 낱말이에요. 모르는 낱말은 여기서 찾아보고, 철자를 정확하게 써요. (대문자·소문자도 똑같이!)</div>
     <div class="bank" id="words"></div>
   </section>
 
-  <section id="bankView" hidden>
+  <section id="bankView" class="pop" hidden><div class="pophd"><b>📘 주요 표현 모음</b><span class="sp"></span><button class="tb popx">✕ 닫기</button></div>
     <div class="intro">1·2학기 주요 표현 패턴이에요. 점선 칸에 들어갈 낱말은 교과서에서 찾아 우리 상황에 맞게 넣어요.</div>
     <div class="bank" id="bank"></div>
   </section>
@@ -278,7 +289,7 @@ const store=(k,v)=>{try{localStorage.setItem("vsh:"+k,JSON.stringify(v))}catch(e
 const unitsOf=s=>UNITS.filter(u=>s.scenes.some(sc=>sc[2].some(l=>l[1]===null&&l[2]===u)));
 let cur=null,st=null;
 
-function show(which){["home","view","bankView","wordView","storyView"].forEach(id=>$(id).hidden=id!==which);$("homeBtn").hidden=which==="home";scrollTo(0,0)}
+function show(which){closePop();["home","view"].forEach(id=>$(id).hidden=id!==which);$("homeBtn").hidden=which==="home";scrollTo(0,0)}
 function home(){
   const g=$("grid");g.textContent="";
   SITS.forEach((s,i)=>{const b=el("button","sit");
@@ -349,10 +360,10 @@ $("closeBtn").onclick=$("modal").onclick=e=>{if(e.target===$("modal")||e.target=
 $("homeBtn").onclick=home;
 $("bankBtn").onclick=()=>{const b=$("bank");b.textContent="";
   BANK.forEach(g=>{const c=el("div","bk");const h=el("h3");h.append(el("span",null,g.e),el("span",null,g.u+"단원"));c.append(h);
-    g.items.forEach(([f,s])=>{const d=el("div","s");d.append(renderFrame(s));c.append(el("div","f",f),d)});b.append(c)});show("bankView")};
+    g.items.forEach(([f,s])=>{const d=el("div","s");d.append(renderFrame(s));c.append(el("div","f",f),d)});b.append(c)});openPop("bankView")};
 $("wordBtn").onclick=()=>{const b=$("words");b.textContent="";
   WORDS.forEach(g=>{const c=el("div","bk");const h=el("h3");h.append(el("span",null,g.e),el("span",null,g.u+"단원"));c.append(h);
-    g.groups.forEach(([gn,ws])=>{c.append(el("div","f",gn));const w=el("div","wl");ws.forEach(([en,ko])=>{const x=el("span","wd");x.append(el("b","en",en),el("span",null,ko));w.append(x)});c.append(w)});b.append(c)});show("wordView")};
+    g.groups.forEach(([gn,ws])=>{c.append(el("div","f",gn));const w=el("div","wl");ws.forEach(([en,ko])=>{const x=el("span","wd");x.append(el("b","en",en),el("span",null,ko));w.append(x)});c.append(w)});b.append(c)});openPop("wordView")};
 /* ---------- storyboard example ---------- */
 const SB={title:"Winter Vacation",ko:"겨울방학 이야기",chars:"Mina (A) · Jun (B) · Emma (C)",
  scenes:[
@@ -409,10 +420,16 @@ function storyView(){
     const tb=el("table","sbt");const tr0=el("tr");tr0.append(el("th",null,"누가"),el("th",null,"대사"));tb.append(tr0);
     sc.lines.forEach(([w,t])=>{const tr=el("tr");tr.append(el("td","en",w),el("td","en",t));tb.append(tr)});
     p.append(h,art,tb);g.append(p)});
-  v.append(g);show("storyView");
+  v.append(g);openPop("storyView");
 }
 
 $("sbBtn").onclick=storyView;
+function openPop(id){["bankView","wordView","storyView","vidView"].forEach(x=>$(x).hidden=x!==id);$("popBack").hidden=false;document.body.style.overflow="hidden";$(id).scrollTop=0}
+function closePop(){["bankView","wordView","storyView","vidView"].forEach(x=>$(x).hidden=true);$("popBack").hidden=true;document.body.style.overflow="";const f=$("vidFrame");if(f&&f.getAttribute("src"))f.src="about:blank"}
+document.querySelectorAll(".popx").forEach(b=>b.onclick=closePop);
+$("popBack").onclick=closePop;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("popBack").hidden)closePop()});
+$("vidBtn").onclick=()=>{$("vidFrame").src="https://www.canva.com/design/DAHen0qkFwE/-Hw-lMJCgNwXLQe5AclqIg/watch?embed";openPop("vidView")};
 home();
 </script>
 </body></html>
