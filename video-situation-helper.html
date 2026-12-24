@@ -1,0 +1,344 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video Situation Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf6e9;--ink:#2b2340;--card:#fff;--line:#eadfc8;--sub:#7a6f86;--accent:#e8553d;--soft:#fff4dc;--blue:#3d7be0;--ok:#2f9e6a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1b2b;--ink:#f3eefc;--card:#2b2540;--line:#3d3556;--sub:#b5abc8;--soft:#3a3150}}
+:root[data-theme="dark"]{--bg:#1f1b2b;--ink:#f3eefc;--card:#2b2540;--line:#3d3556;--sub:#b5abc8;--soft:#3a3150}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Jua',system-ui,sans-serif;font-size:18px;line-height:1.4}
+.en{font-family:'Nunito',system-ui,sans-serif;font-weight:800}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h1{margin:0;font-size:clamp(24px,4vw,36px);font-weight:400;line-height:1.15}
+h1 small{display:block;font-size:.48em;color:var(--sub)}
+.sp{flex:1}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-size:17px;color:inherit}
+.tb{background:var(--card);border:2px solid var(--line);padding:8px 14px}
+.tb.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.intro{background:var(--soft);border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.sit{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.sit:hover{transform:translateY(-3px);border-color:var(--accent)}
+.sit .e{font-size:42px;line-height:1}
+.sit .t{font-size:15px;color:var(--sub)}
+.sit .k{font-size:21px}
+.sit .d{font-size:15px;color:var(--sub);line-height:1.35}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--soft)}
+.tag.on{background:var(--ok);color:#fff}
+.progress{font-size:13px;color:var(--ok)}
+/* situation view */
+.shead{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.shead .e{font-size:54px;line-height:1}
+.shead .m{flex:1;min-width:220px}
+.shead .k{font-size:26px}
+.shead .d{color:var(--sub);font-size:16px}
+.chars{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.char{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:12px;padding:4px 8px;font-size:15px}
+.char b{display:inline-flex;width:26px;height:26px;border-radius:50%;color:#fff;align-items:center;justify-content:center;font-size:15px}
+.char input{width:96px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:var(--ink);border-bottom:1.5px dashed var(--sub);padding:2px}
+.char span{color:var(--sub)}
+.units{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 4px;font-size:15px}
+.scene{background:var(--card);border:2px solid var(--line);border-radius:20px;margin-top:12px;overflow:hidden}
+.scene .sh{background:var(--soft);padding:8px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.scene .sh b{font-size:20px}
+.scene .sh span{color:var(--sub);font-size:15px}
+.ln{display:flex;gap:10px;padding:9px 14px;border-top:1px solid var(--line);align-items:flex-start}
+.ln:first-of-type{border-top:none}
+.who{flex:none;min-width:84px;display:flex;align-items:center;gap:6px;padding-top:4px}
+.who b{display:inline-flex;width:26px;height:26px;border-radius:50%;color:#fff;align-items:center;justify-content:center;font-size:15px;flex:none}
+.who span{font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;color:var(--sub);word-break:break-all}
+.say{flex:1;min-width:0}
+.given{font-size:20px;padding-top:3px}
+.hint{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;margin-bottom:5px}
+.hint .u{background:var(--blue);color:#fff;border-radius:8px;padding:1px 8px;font-size:14px}
+.row{display:flex;gap:6px;align-items:center}
+.row input{flex:1;min-width:0;font-family:'Nunito',sans-serif;font-weight:800;font-size:19px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.row input:focus{outline:none;border-color:var(--blue)}
+.row input.filled{border-color:var(--ok)}
+.peek{background:transparent;border:2px solid var(--line);padding:6px 10px;font-size:15px;white-space:nowrap}
+.ex{margin-top:4px}
+.ex .en{font-size:18px}
+.hl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.hk{font-size:13px;padding:1px 8px;border-radius:8px;background:var(--soft);color:var(--ink)}
+.frame{font-size:19px;color:var(--ink)}
+.slot{display:inline-block;margin:0 3px;padding:0 8px;border:2px dashed var(--blue);border-radius:8px;font-family:'Jua',sans-serif;font-weight:400;font-size:15px;color:var(--blue)}
+.wl{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 6px}.wd{display:inline-flex;gap:6px;align-items:baseline;background:var(--soft);border-radius:9px;padding:3px 9px;font-size:15px}.wd b{font-size:16px}
+.fb{margin-top:5px;font-size:16px}.fb.ok{color:var(--ok)}.fb.no{color:var(--accent)}
+.bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* bank & modal */
+.bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.bk{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.bk h3{margin:0 0 6px;font-weight:400;font-size:20px;display:flex;gap:8px;align-items:center}
+.bk .f{font-size:14px;color:var(--sub);margin-top:6px}
+.bk .s{font-size:17px}
+#modal{position:fixed;inset:0;background:rgba(20,14,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#mbox{background:var(--card);border-radius:22px;padding:18px 20px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;gap:10px}
+#script{flex:1;overflow:auto;font-family:'Nunito',sans-serif;font-weight:600;font-size:17px;white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:12px 14px;line-height:1.55}
+.note{font-size:14px;color:var(--sub)}
+</style></head><body>
+
+<div class="wrap">
+  <header>
+    <h1>🎬 Video Situation Helper<small>Ready, Action! · 영상 상황 예시와 표현 찾기</small></h1>
+    <span class="sp"></span>
+    <button class="tb" id="homeBtn" hidden>🏠 상황 고르기</button>
+    <button class="tb" id="bankBtn">📘 주요 표현 모음</button>
+    <button class="tb" id="wordBtn">📗 단원별 단어 모음</button>
+  </header>
+
+  <section id="home">
+    <div class="intro">상황을 하나 골라요. 빈칸에는 <b>어떤 말을 해야 하는지</b>와 <b>몇 단원 표현인지</b>가 나와요. 교과서에서 알맞은 표현을 찾아 문장을 완성하고 ✔ 확인을 눌러요. 막히면 💡 힌트로 패턴을 볼 수 있어요. 다 쓰면 대본을 활동지에 옮겨 적고, Canva로 영상을 제작해요.</div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="view" hidden></section>
+
+  <section id="wordView" hidden>
+    <div class="intro">상황에 필요한 단원별 주요 낱말이에요. 모르는 낱말은 여기서 찾아보고, 철자를 정확하게 써요. (대문자·소문자도 똑같이!)</div>
+    <div class="bank" id="words"></div>
+  </section>
+
+  <section id="bankView" hidden>
+    <div class="intro">1·2학기 주요 표현 패턴이에요. 점선 칸에 들어갈 낱말은 교과서에서 찾아 우리 상황에 맞게 넣어요.</div>
+    <div class="bank" id="bank"></div>
+  </section>
+</div>
+
+<div id="modal" hidden><div id="mbox">
+  <div style="display:flex;align-items:center;gap:8px"><b style="font-size:22px">📜 우리 대본</b><span class="sp"></span><button class="tb" id="copyBtn">📋 복사</button><button class="tb" id="closeBtn">닫기</button></div>
+  <div class="note">빈칸으로 남은 곳은 ______ 로 보여요. 활동지 2에 옮겨 적어요.</div>
+  <div id="script"></div>
+</div></div>
+
+<script>
+const COLORS={A:"#e8553d",B:"#3d7be0",C:"#2f9e6a",D:"#9a5bd6"};
+const BANK=[
+ {u:"1·2",e:"🌏",items:[["출신 국가 묻고 답하기","Where are you from? – I’m from {나라}."],["음식 권하고 답하기","Do you want some {음식}? – Yes, please. / No, thanks."],["음식 권유하기","Please try some {음식}."]]},
+ {u:"3·4",e:"🙋",items:[["허락 요청하고 답하기","Can I {하고 싶은 일}? – Sure, you can. / Sorry, you can’t."],["물건 주인 묻고 답하기","Whose {물건} is this? – It’s {누구}’s."],["물건 묘사하기","It has {무늬}."]]},
+ {u:"5·6",e:"⛺",items:[["활동 제안하고 답하기","Let’s {함께 할 일}. – Sounds great. / Sorry, I can’t."],["일과 묻고 답하기","What time do you {하는 일}? – I {하는 일} at {시각}."]]},
+ {u:"7·8",e:"📚",items:[["과거에 한 일 묻고 답하기","What did you do yesterday? – I {한 일 (과거형)}."],["소감 묻고 답하기","How was it? – It was {느낌}."],["좋아하는 과목·활동 말하기","What’s your favorite subject? – My favorite subject is {과목}. I like {좋아하는 것}."]]},
+ {u:"9·10",e:"🏠",items:[["장소 안내하기","This is {장소}."],["장소에 무엇이 있는지 묻고 답하기","What’s in {장소}? – There is {물건 하나}. / There are {여러 개}."],["길 묻고 답하기","Where is {장소}? – Go straight (two blocks) and turn {방향}. It’s on your {방향}."],["위치 말하기","It’s next to {장소}."]]},
+ {u:"11·12",e:"⛷️",items:[["장래 희망 묻고 답하기","What do you want to be? – I want to be {직업}. I want to {하고 싶은 일}."],["미래에 할 일 묻고 답하기","What will you do this winter? – I will {할 일}."]]}
+];
+// line: [who, text]  or  [who, null, unit, hint, example]
+const SITS=[
+{id:"school",e:"🏫",en:"A New Friend at School",ko:"전학 온 친구",d:"캐나다에서 온 친구가 우리 반에 전학 왔어요. 함께 점심을 먹고, 운동장에서 놀아요.",
+ chars:{A:["Mina","우리 반 친구"],B:["Jake","전학 온 친구"],C:["Leo","우리 반 친구"],D:["Ms. Kim","선생님"]},
+ scenes:[
+ ["교실","선생님이 새 친구를 소개해요.",[["D","Class, this is Jake. Say hello!"],["B",null,"3·4","미나 옆자리에 앉아도 되는지 묻기","Can I sit here?"],["A",null,"3·4","앉아도 된다고 답하기","Sure, you can."],["A",null,"1·2","어디에서 왔는지 묻기","Where are you from?"],["B",null,"1·2","캐나다에서 왔다고 답하기","I’m from Canada."]]],
+ ["급식실","레오가 샌드위치를 나누어 줘요.",[["C",null,"1·2","샌드위치를 먹고 싶은지 묻기","Do you want some sandwiches?"],["B",null,"1·2","좋다고 답하기","Yes, please."],["C",null,"1·2","한번 먹어 보라고 권하기","Please try some."],["B","Wow, it’s delicious!"]]],
+ ["운동장","좋아하는 과목 이야기를 하다가 함께 놀기로 해요.",[["A",null,"7·8","가장 좋아하는 과목 묻기","What’s your favorite subject?"],["B",null,"7·8","체육이 가장 좋고, 축구 하기를 좋아한다고 답하기","My favorite subject is P.E. I like playing soccer."],["C",null,"5·6","방과 후에 축구를 하자고 제안하기","Let’s play soccer after school."],["B",null,"5·6","좋다고 답하기","Sounds great."]]],
+ ["교실 (하교 시간)","운동장에 물병이 떨어져 있었어요.",[["D",null,"3·4","누구의 물병인지 묻기","Whose bottle is this?"],["B","Oh, it’s mine. Thank you."],["A",null,"11·12","이번 겨울에 무엇을 할 건지 묻기","What will you do this winter?"],["B",null,"11·12","캐나다에 계신 조부모님을 방문할 거라고 답하기","I will visit my grandparents in Canada."]]]
+]},
+{id:"food",e:"🌮",en:"World Food Festival",ko:"세계 음식 축제",d:"세계 음식 축제에 갔어요. 여러 나라 음식을 맛보고, 화장실을 찾는 친구도 도와줘요.",
+ chars:{A:["Yuna","방문객"],B:["Carlos","멕시코 부스 요리사"],C:["Mai","베트남 부스 요리사"],D:["Tom","방문객"]},
+ scenes:[
+ ["멕시코 음식 부스","카를로스가 타코를 팔고 있어요.",[["A","Hello!"],["B",null,"1·2","어디에서 왔는지 묻기","Where are you from?"],["A",null,"1·2","한국에서 왔다고 답하기","I’m from Korea."],["B",null,"1·2","타코를 먹고 싶은지 묻기","Do you want some tacos?"],["A",null,"1·2","좋다고 답하기","Yes, please."]]],
+ ["베트남 음식 부스","마이가 베트남 음식을 권해요.",[["C",null,"1·2","치킨을 한번 먹어 보라고 권하기","Please try some chicken."],["A","Wow, it’s delicious!"],["A",null,"11·12","장래 희망이 무엇인지 묻기","What do you want to be?"],["C",null,"11·12","요리사가 되어 베트남 음식을 만들고 싶다고 답하기","I want to be a cook. I want to make Vietnamese food."]]],
+ ["축제 지도 앞","톰이 화장실을 찾고 있어요.",[["D","Excuse me."],["D",null,"9·10","화장실이 어디인지 묻기","Where is the restroom?"],["B",null,"9·10","곧장 가서 왼쪽으로 돌면 매표소 옆에 있다고 안내하기","Go straight and turn left. It’s next to the ticket box."],["D","Thank you!"]]],
+ ["벤치","톰과 유나가 벤치에서 쉬어요.",[["D",null,"3·4","여기 앉아도 되는지 묻기","Can I sit here?"],["A",null,"3·4","앉아도 된다고 답하기","Sure, you can."],["A",null,"3·4","누구의 모자인지 묻기","Whose hat is this?"],["D",null,"3·4","내 것이라며, 노란 별이 있다고 말하기","It’s mine. It has a yellow star."]]]
+]},
+{id:"camp",e:"⛺",en:"Weekend Camping",ko:"주말 캠핑",d:"친구들과 주말에 캠핑을 가요. 캠핑장에서 이야기하고, 월요일에 다른 친구에게 이야기해 줘요.",
+ chars:{A:["Jiho","캠핑 가는 친구"],B:["Sora","캠핑 가는 친구"],C:["Max","못 가는 친구"],D:["Mr. Park","지호 아빠"]},
+ scenes:[
+ ["교실 (금요일)","주말 계획을 세워요.",[["A",null,"5·6","이번 주말에 캠핑 가자고 제안하기","Let’s go camping this weekend."],["B",null,"5·6","좋다고 답하기","Sounds great."],["C",null,"5·6","미안하지만 못 간다고 답하기","Sorry, I can’t."],["C","I will visit my grandparents."]]],
+ ["캠핑장 텐트","잠자기 전에 이야기를 나눠요.",[["B",null,"5·6","보통 몇 시에 일어나는지 묻기","What time do you get up?"],["A",null,"5·6","6시에 일어난다고 답하기","I get up at six."],["D",null,"1·2","수프를 먹고 싶은지 묻기","Do you want some soup?"],["A",null,"1·2","좋다고 답하기","Yes, please."]]],
+ ["캠핑장 아침","텐트 앞에 모자가 있어요.",[["D",null,"3·4","누구의 모자인지 묻기","Whose hat is this?"],["B",null,"3·4","지호 것이라며, 초록 별이 있다고 말하기","It’s Jiho’s. It has a green star."],["A","Oh, thanks!"]]],
+ ["교실 (월요일)","맥스에게 캠핑 이야기를 해 줘요.",[["C",null,"7·8","어제 무엇을 했는지 묻기","What did you do yesterday?"],["A",null,"7·8","캠핑을 갔다고 답하기","I went camping."],["C",null,"7·8","어땠는지 묻기","How was it?"],["B",null,"7·8","재미있었다고 답하기","It was fun."]]]
+]},
+{id:"lost",e:"🔍",en:"Lost and Found",ko:"잃어버린 모자 찾기",d:"벤의 모자가 없어졌어요. 친구들과 어제 간 곳을 떠올리며 모자를 찾아요.",
+ chars:{A:["Ben","모자를 찾는 친구"],B:["Emma","친구"],C:["Hana","친구"],D:["Mr. Lee","서점 주인"]},
+ scenes:[
+ ["교실","벤이 모자가 없어서 속상해요.",[["A","Oh no! Where is my hat?"],["B",null,"7·8","어제 무엇을 했는지 묻기","What did you do yesterday?"],["A",null,"7·8","서점에 갔다고 답하기","I went to the bookstore."]]],
+ ["거리","서점으로 가는 길을 물어요.",[["B",null,"9·10","서점이 어디인지 묻기","Where is the bookstore?"],["C",null,"9·10","곧장 가서 오른쪽으로 돌면 왼쪽에 있다고 안내하기","Go straight and turn right. It’s on your left."]]],
+ ["서점","서점 주인 아저씨가 모자를 보여 줘요.",[["A",null,"3·4","들어가도 되는지 묻기","Can I come in?"],["D",null,"3·4","들어와도 된다고 답하기","Sure, you can."],["D",null,"3·4","누구의 모자인지 묻기","Whose hat is this?"],["A",null,"3·4","내 것이라며, 노란 별이 있다고 말하기","It’s mine. It has a yellow star."]]],
+ ["교실 (쉬는 시간)","모자를 찾아서 기뻐요. 간식을 나눠 먹어요.",[["A",null,"1·2","쿠키를 먹고 싶은지 묻기","Do you want some cookies?"],["C",null,"1·2","좋다고 답하기","Yes, please."],["A",null,"1·2","한번 먹어 보라고 권하기","Please try some."],["B",null,"5·6","내일 함께 공원에 가자고 제안하기","Let’s go to the park tomorrow."],["C",null,"5·6","좋다고 답하기","Sounds great."]]]
+]},
+{id:"talk",e:"🎤",en:"Dream Talk Show",ko:"꿈 토크쇼",d:"토크쇼에 초대된 두 친구가 자신의 꿈과 겨울 계획을 이야기해요.",
+ chars:{A:["Host","진행자"],B:["Eric","요리사가 꿈인 친구"],C:["Sumi","가수가 꿈인 친구"],D:["Audience","관객"]},
+ scenes:[
+ ["토크쇼 무대","진행자가 첫 번째 손님을 소개해요.",[["A","Welcome to the Dream Talk Show!"],["A",null,"1·2","에릭에게 어디에서 왔는지 묻기","Where are you from?"],["B",null,"1·2","미국에서 왔다고 답하기","I’m from the USA."],["A",null,"11·12","장래 희망이 무엇인지 묻기","What do you want to be?"],["B",null,"11·12","요리사가 되어 피자를 만들고 싶다고 답하기","I want to be a cook. I want to make pizza."]]],
+ ["토크쇼 무대","두 번째 손님 수미의 차례예요.",[["A",null,"7·8","가장 좋아하는 과목 묻기","What’s your favorite subject?"],["C",null,"7·8","음악이 가장 좋고, 노래 부르기를 좋아한다고 답하기","My favorite subject is music. I like singing songs."],["C",null,"11·12","가수가 되고 싶다고 말하기","I want to be a singer."]]],
+ ["관객 질문 시간","관객이 손을 들고 질문해요.",[["D",null,"5·6","수미에게 몇 시에 일어나는지 묻기","What time do you get up?"],["C",null,"5·6","6시에 일어난다고 답하기","I get up at six."],["D",null,"7·8","에릭에게 어제 무엇을 했는지 묻기","What did you do yesterday?"],["B",null,"7·8","피자를 만들었다고 답하기","I made pizza."]]],
+ ["마무리","겨울 계획을 묻고 쇼를 마쳐요.",[["A",null,"11·12","이번 겨울에 무엇을 할 건지 묻기","What will you do this winter?"],["B",null,"11·12","요리 캠프에 참가할 거라고 답하기","I will join a cooking camp."],["C",null,"11·12","조부모님을 방문할 거라고 답하기","I will visit my grandparents."],["A","Thank you! See you next time!"]]]
+]},
+{id:"house",e:"🏠",en:"Visiting a Friend’s House",ko:"친구 집 놀러 가기",d:"리나네 집에 친구들이 놀러 갔어요. 집 구경을 하고 간식을 먹고 함께 놀아요.",
+ chars:{A:["Rina","집 주인 친구"],B:["Noah","놀러 간 친구"],C:["Jun","놀러 간 친구"],D:["Mom","리나 엄마"]},
+ scenes:[
+ ["거실","리나가 친구들에게 집을 보여 줘요.",[["A","Welcome to my house!"],["A",null,"9·10","여기가 거실이라고 안내하기","This is the living room."],["C",null,"9·10","거실에 무엇이 있는지 묻기","What’s in the living room?"],["A",null,"9·10","소파 하나와 의자 두 개가 있다고 답하기","There is a sofa. There are two chairs."],["B",null,"3·4","누구의 책인지 묻기","Whose book is this?"],["A",null,"3·4","내 여동생(언니) 것이라고 답하기","It’s my sister’s."]]],
+ ["부엌","엄마가 간식을 준비해 주셨어요.",[["D",null,"1·2","물을 마시고 싶은지 묻기","Do you want some water?"],["B",null,"1·2","좋다고 답하기","Yes, please."],["C",null,"1·2","괜찮다고(사양) 답하기","No, thanks."],["D",null,"1·2","쿠키를 한번 먹어 보라고 권하기","Please try some cookies."]]],
+ ["리나 방","리나 방에서 놀아요.",[["C",null,"3·4","이 게임을 해도 되는지 묻기","Can I play this game?"],["A",null,"3·4","해도 된다고 답하기","Sure, you can."],["A",null,"5·6","보드게임을 하자고 제안하기","Let’s play a board game."],["B",null,"5·6","좋다고 답하기","Sounds great."]]],
+ ["현관 (집에 갈 시간)","다음 계획을 이야기해요.",[["B",null,"7·8","오늘 어땠는지 소감 말하기","It was fun today!"],["A",null,"11·12","이번 겨울에 무엇을 할 건지 묻기","What will you do this winter?"],["C",null,"11·12","스키 캠프에 참가할 거라고 답하기","I will join a ski camp."]]]
+]},
+{id:"ski",e:"⛷️",en:"Ski Camp Days",ko:"스키 캠프",d:"겨울 스키 캠프에서 호주에서 온 친구를 만났어요. 스키를 타고 눈사람도 만들어요.",
+ chars:{A:["Daniel","호주에서 온 친구"],B:["Yuri","캠프 친구"],C:["Coach","스키 선생님"],D:["Ken","캠프 친구"]},
+ scenes:[
+ ["캠프 버스","버스에서 처음 만났어요.",[["A",null,"3·4","여기 앉아도 되는지 묻기","Can I sit here?"],["B",null,"3·4","앉아도 된다고 답하기","Sure, you can."],["B",null,"1·2","어디에서 왔는지 묻기","Where are you from?"],["A",null,"1·2","호주에서 왔다고 답하기","I’m from Australia."]]],
+ ["숙소 (둘째 날)","첫날 이야기를 해요.",[["D",null,"7·8","어제 무엇을 했는지 묻기","What did you do yesterday?"],["A",null,"7·8","스키를 탔다고 답하기","I went skiing."],["D",null,"7·8","어땠는지 묻기","How was it?"],["A",null,"7·8","정말 좋았다고 답하기","It was great."]]],
+ ["스키장","눈 위에 시계가 떨어져 있어요.",[["C",null,"3·4","누구의 시계인지 묻기","Whose watch is this?"],["D",null,"3·4","유리 것이라며, 하얀 별이 있다고 말하기","It’s Yuri’s. It has a white star."],["C",null,"11·12","다니엘에게 장래 희망을 묻기","What do you want to be?"],["A",null,"11·12","스키 선수가 되고 싶다고 답하기","I want to be a ski player."]]],
+ ["캠프 식당","따뜻한 수프를 먹으며 내일 계획을 세워요.",[["C",null,"1·2","수프를 먹고 싶은지 묻기","Do you want some soup?"],["B",null,"1·2","좋다고 답하기","Yes, please."],["B",null,"5·6","내일 눈사람을 만들자고 제안하기","Let’s make a snowman tomorrow."],["D",null,"5·6","좋다고 답하기","Sounds great."]]]
+]},
+{id:"tour",e:"🗺️",en:"Helping a Tourist",ko:"길 잃은 여행자 돕기",d:"프랑스에서 온 여행자가 박물관을 찾고 있어요. 친구들이 길을 알려 주고 함께 다녀요.",
+ chars:{A:["Sophie","프랑스에서 온 여행자"],B:["Minjun","친구"],C:["Ara","친구"],D:["Baker","빵집 주인"]},
+ scenes:[
+ ["거리","여행자가 길을 물어요.",[["A","Excuse me."],["A",null,"9·10","박물관이 어디인지 묻기","Where is the museum?"],["B",null,"9·10","두 블록 곧장 가서 왼쪽으로 돌면 은행 옆에 있다고 안내하기","Go straight two blocks and turn left. It’s next to the bank."],["A","Thank you!"]]],
+ ["거리 (함께 걷기)","걸으면서 이야기해요.",[["C",null,"1·2","어디에서 왔는지 묻기","Where are you from?"],["A",null,"1·2","프랑스에서 왔다고 답하기","I’m from France."],["C",null,"7·8","어제 무엇을 했는지 묻기","What did you do yesterday?"],["A",null,"7·8","경주를 방문했다고 답하기","I visited Gyeongju."]]],
+ ["빵집","박물관 옆 빵집에 들러요.",[["D",null,"1·2","빵을 먹고 싶은지 묻기","Do you want some bread?"],["A",null,"1·2","좋다고 답하기","Yes, please."],["D",null,"1·2","한번 먹어 보라고 권하기","Please try some."],["A","It’s delicious!"]]],
+ ["박물관 앞","헤어지기 전이에요.",[["B",null,"5·6","같이 사진을 찍자고 제안하기","Let’s take a picture."],["A",null,"5·6","좋다고 답하기","Sounds great."],["C",null,"11·12","이번 겨울에 무엇을 할 건지 묻기","What will you do this winter?"],["A",null,"11·12","스키 타러 갈 거라고 답하기","I will go skiing."]]]
+]}
+];
+const WORDS=[
+ {u:"1·2",e:"🌏",groups:[["나라",[["Korea","한국"],["Canada","캐나다"],["China","중국"],["Japan","일본"],["the USA","미국"],["the UK","영국"],["Australia","호주"],["France","프랑스"],["Mexico","멕시코"],["Vietnam","베트남"]]],
+  ["음식",[["sandwiches","샌드위치"],["tacos","타코"],["chicken","치킨"],["soup","수프"],["bread","빵"],["cookies","쿠키"],["pizza","피자"],["water","물"],["ice cream","아이스크림"]]],
+  ["표현에 쓰는 말",[["delicious","맛있는"],["Vietnamese food","베트남 음식"]]]]},
+ {u:"3·4",e:"🙋",groups:[["물건",[["bottle","병, 물병"],["hat","모자"],["watch","시계"],["book","책"],["bag","가방"]]],
+  ["색깔·무늬",[["star","별"],["yellow","노란색"],["green","초록색"],["white","하얀색"],["red","빨간색"],["blue","파란색"]]],
+  ["허락 구하기",[["sit here","여기 앉다"],["come in","들어가다"],["play this game","이 게임을 하다"],["mine","내 것"],["my sister’s","내 여동생(언니) 것"]]]]},
+ {u:"5·6",e:"⛺",groups:[["함께 할 일",[["go camping","캠핑 가다"],["play soccer","축구를 하다"],["go to the park","공원에 가다"],["play a board game","보드게임을 하다"],["make a snowman","눈사람을 만들다"],["take a picture","사진을 찍다"]]],
+  ["때",[["after school","방과 후에"],["this weekend","이번 주말에"],["tomorrow","내일"]]],
+  ["시각·일과",[["get up","일어나다"],["six","6시"],["seven","7시"]]]]},
+ {u:"7·8",e:"📚",groups:[["한 일 (과거)",[["went camping","캠핑을 갔다"],["went skiing","스키를 타러 갔다"],["went to the bookstore","서점에 갔다"],["visited Gyeongju","경주를 방문했다"],["made pizza","피자를 만들었다"],["yesterday","어제"]]],
+  ["느낌",[["today","오늘"],["fun","재미있는"],["great","아주 좋은"],["boring","지루한"]]],
+  ["과목·좋아하는 것",[["subject","과목"],["P.E.","체육"],["music","음악"],["science","과학"],["art","미술"],["playing soccer","축구 하기"],["singing songs","노래 부르기"]]]]},
+ {u:"9·10",e:"🏠",groups:[["집",[["living room","거실"],["kitchen","부엌"],["bedroom","침실"],["sofa","소파"],["chairs","의자들"],["table","탁자"],["bed","침대"]]],
+  ["장소",[["restroom","화장실"],["ticket box","매표소"],["bookstore","서점"],["museum","박물관"],["bank","은행"],["park","공원"]]],
+  ["길 안내",[["go straight","곧장 가다"],["two blocks","두 블록"],["turn left / right","왼쪽 / 오른쪽으로 돌다"],["on your left","왼쪽에"],["next to","~ 옆에"]]]]},
+ {u:"11·12",e:"⛷️",groups:[["직업",[["cook","요리사"],["singer","가수"],["ski player","스키 선수"]]],
+  ["하고 싶은 일",[["make Vietnamese food","베트남 음식을 만들다"],["make pizza","피자를 만들다"]]],
+  ["겨울 계획",[["join a ski camp","스키 캠프에 참가하다"],["join a cooking camp","요리 캠프에 참가하다"],["visit my grandparents","조부모님을 방문하다"],["go skiing","스키 타러 가다"]]]]}
+];
+
+const FRAMES=[
+[/^Where are you from\?$/,"Where ___ you ____?"],[/^I’m from /,"I’m from {나라}."],
+[/^Do you want some /,"Do you want some {음식}?"],[/^Yes, please\.$/,"Y__, p_____."],[/^No, thanks\.$/,"N_, t_____."],
+[/^Please try some\.$/,"Please t__ s___."],[/^Please try some /,"Please try some {음식}."],
+[/^Can I /,"Can I {하고 싶은 일}?"],[/^Sure, you can\.$/,"S___, you ___."],
+[/^Whose /,"Whose {물건} is this?"],[/^It’s mine\. It has /,"It’s m___. It has {무늬}."],
+[/^It’s \w+’s\. It has /,"It’s {누구}’s. It has {무늬}."],[/^It’s my /,"It’s {누구}’s."],
+[/^What’s your favorite subject\?$/,"What’s your f_______ s______?"],
+[/^My favorite subject is .+ I like /,"My favorite subject is {과목}. I like {좋아하는 것}."],[/^My favorite subject is /,"My favorite subject is {과목}."],
+[/^Let’s /,"Let’s {함께 할 일}."],[/^Sounds great\.$/,"S_____ g____."],[/^Sorry, I can’t\.$/,"S____, I c____."],
+[/^What time do you get up\?$/,"What t___ do you g__ u_?"],[/^I get up at /,"I get up at {시각}."],
+[/^What did you do yesterday\?$/,"What d__ you d_ y________?"],[/^How was it\?$/,"H__ w__ it?"],[/^It was /,"It was {느낌}."],
+[/^I (went|visited|made|played)/,"I {한 일 (과거형)}."],
+[/^What do you want to be\?$/,"What do you w___ to b_?"],
+[/^I want to be .+ I want to /,"I want to be {직업}. I want to {하고 싶은 일}."],[/^I want to be /,"I want to be {직업}."],
+[/^What will you do this winter\?$/,"What w___ you d_ this w_____?"],[/^I will /,"I will {할 일}."],
+[/^Where is the /,"Where is {장소}?"],
+[/^Go straight two blocks/,"Go straight {몇 블록} and turn {방향}. It’s {위치}."],[/^Go straight/,"Go straight and turn {방향}. It’s {위치}."],
+[/^What’s in the /,"What’s in {장소}?"],[/^There is .+There are /,"There is {물건 하나}. There are {여러 개}."],
+[/^There is /,"There is {물건}."],[/^This is the /,"This is {장소}."]];
+const initials=s=>s.replace(/[A-Za-z]+/g,w=>w.length<2?w:w[0]+"_".repeat(w.length-1));
+function frameOf(ex){const f=FRAMES.find(r=>r[0].test(ex));return f?f[1]:initials(ex)}
+function renderFrame(f){const s=el("span","en frame");f.split(/(\{[^}]*\})/).forEach(p=>{if(p.startsWith("{"))s.append(el("span","slot",p.slice(1,-1)));else if(p)s.append(document.createTextNode(p))});return s}
+const toks=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
+function check(input,ex,fr){
+  const raw=input.trim().replace(/[’‘`]/g,"'"),exn=ex.replace(/[’‘`]/g,"'");
+  const it=toks(raw);if(!it.length)return["no","먼저 문장을 써 보세요."];
+  if(!/[A-Za-z]/.test(raw[0])||raw[0]!==raw[0].toUpperCase())return["no","🔠 문장의 첫 글자는 대문자로 써요. 다시 써 볼까요?"];
+  const exT=toks(exn);
+  if(fr.includes("{")){
+    const req=toks(fr.replace(/\{[^}]*\}\S*/g," ").replace(/\S*_\S*/g," "));
+    let j=0;const miss=[];req.forEach(w=>{const k=it.indexOf(w,j);if(k<0)miss.push(w);else j=k+1});
+    if(miss.length)return["no","🤔 패턴에서 빠진 말이 있어요: "+miss.join(", ")+" · 다시 써 볼까요?"];
+    if(it.length<=req.length)return["no","✏️ 패턴은 맞아요! 빈 곳에 알맞은 낱말을 넣어 완성해요."];
+  }
+  // capital / small letters: compare each written word with the same word in the textbook sentence
+  const caseOf={};(exn.match(/[A-Za-z']+/g)||[]).forEach((w,k)=>{if(k>0||!caseOf[w.toLowerCase()])caseOf[w.toLowerCase()]=w});
+  const bad=[];(raw.match(/[A-Za-z']+/g)||[]).forEach((w,k)=>{if(k===0)return;const c=caseOf[w.toLowerCase()];if(c&&c!==w&&!bad.includes(w))bad.push(w)});
+  if(bad.length)return["no","🔠 대문자·소문자를 다시 확인해요: "+bad.join(", ")+" · 고쳐서 다시 써 볼까요?"];
+  if(it.join(" ")!==exT.join(" ")){
+    if(!fr.includes("{"))return["no","🤔 거의 다 왔어요. 💡 힌트를 보고 교과서에서 다시 확인해요."];
+    return["no","✏️ 패턴은 맞아요! 그런데 패턴 뒤에 오는 낱말이 상황과 달라요. 한국어 안내를 다시 읽고, 📗 단어 모음에서 찾아 다시 써요."];
+  }
+  return["ok","✅ 정확해요! 교과서 표현을 잘 찾았어요."];
+}
+const UNITS=BANK.map(b=>b.u);
+const $=id=>document.getElementById(id);
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const load=k=>{try{return JSON.parse(localStorage.getItem("vsh:"+k)||"null")}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem("vsh:"+k,JSON.stringify(v))}catch(e){}};
+const unitsOf=s=>UNITS.filter(u=>s.scenes.some(sc=>sc[2].some(l=>l[1]===null&&l[2]===u)));
+let cur=null,st=null;
+
+function show(which){["home","view","bankView","wordView"].forEach(id=>$(id).hidden=id!==which);$("homeBtn").hidden=which==="home";scrollTo(0,0)}
+function home(){
+  const g=$("grid");g.textContent="";
+  SITS.forEach((s,i)=>{const b=el("button","sit");
+    b.append(el("div","e",s.e),el("div","t en",`${i+1}. ${s.en}`),el("div","k",s.ko),el("div","d",s.d));
+    const saved=load(s.id),blanks=s.scenes.flatMap(sc=>sc[2]).filter(l=>l[1]===null).length;
+    const done=saved?Object.values(saved.a||{}).filter(v=>v&&v.trim()).length:0;
+    if(done)b.append(el("div","progress",`✏️ ${done} / ${blanks} 칸 썼어요`));
+    const tg=el("div","tags");unitsOf(s).forEach(u=>tg.append(el("span","tag",u+"단원")));b.append(tg);
+    b.onclick=()=>open(i);g.append(b)});
+  show("home");
+}
+function open(i){
+  cur=SITS[i];st=load(cur.id)||{a:{},n:{}};
+  const v=$("view");v.textContent="";
+  const h=el("div","shead");h.append(el("div","e",cur.e));
+  const m=el("div","m");m.append(el("div","en",`${i+1}. ${cur.en}`),el("div","k",cur.ko),el("div","d",cur.d));
+  const ch=el("div","chars");
+  Object.entries(cur.chars).forEach(([k,[nm,role]])=>{const c=el("div","char");const b=el("b",null,k);b.style.background=COLORS[k];
+    const inp=el("input");inp.value=st.n[k]||nm;inp.setAttribute("aria-label",k+" 이름");inp.autocomplete="off";inp.spellcheck=false;
+    inp.oninput=()=>{st.n[k]=inp.value;store(cur.id,st);document.querySelectorAll(".nm-"+k).forEach(s=>s.textContent=name(k))};
+    c.append(b,inp,el("span",null,role));ch.append(c)});
+  m.append(ch);h.append(m);v.append(h);
+  const un=el("div","units");un.id="units";v.append(un);
+  let idx=0;
+  cur.scenes.forEach((sc,si)=>{const box=el("div","scene");const sh=el("div","sh");sh.append(el("b",null,`#${si+1} ${sc[0]}`),el("span",null,sc[1]));box.append(sh);
+    sc[2].forEach(l=>{const ln=el("div","ln");const w=el("div","who");const b=el("b",null,l[0]);b.style.background=COLORS[l[0]];
+      const s=el("span","nm-"+l[0],name(l[0]));w.append(b,s);ln.append(w);const say=el("div","say");
+      if(l[1]!==null){say.append(el("div","given en",l[1]))}
+      else{const key="b"+(idx++);const hn=el("div","hint");hn.append(el("span","u",l[2]+"단원"),el("span",null,l[3]));
+        const row=el("div","row");const inp=el("input");inp.autocomplete="off";inp.autocapitalize="sentences";inp.spellcheck=false;inp.setAttribute("autocorrect","off");
+        inp.placeholder="교과서에서 표현을 찾아 써요";inp.value=st.a[key]||"";inp.classList.toggle("filled",!!inp.value.trim());
+        inp.oninput=()=>{st.a[key]=inp.value;inp.classList.toggle("filled",!!inp.value.trim());store(cur.id,st);units()};
+        const ck=el("button","peek","✔ 확인");const pk=el("button","peek","💡 힌트");
+        const ex=el("div","ex");ex.hidden=true;const fb=el("div","fb");fb.hidden=true;let lv=0;
+        const fr=frameOf(l[4]);
+        pk.onclick=()=>{lv=(lv+1)%3;ex.textContent="";ex.hidden=!lv;
+          if(lv>=1){const r=el("div","hl");r.append(el("span","hk","패턴"),renderFrame(fr));ex.append(r)}
+          if(lv>=2){const r=el("div","hl");r.append(el("span","hk","첫 글자"),el("span","en",initials(l[4])));ex.append(r)}
+          pk.textContent=["💡 힌트","🔤 더 보기","🙈 숨기기"][lv]};
+        ck.onclick=()=>{const r=check(inp.value,l[4],fr);fb.hidden=false;fb.className="fb "+r[0];fb.textContent=r[1]};
+        inp.addEventListener("input",()=>{fb.hidden=true});
+        row.append(inp,ck,pk);say.append(hn,row,ex,fb)}
+      ln.append(say);box.append(ln)});
+    v.append(box)});
+  const bar=el("div","bar");const sb=el("button","tb pri","📜 완성 대본 보기");sb.onclick=script;
+  const rb=el("button","tb","↺ 지우고 다시 쓰기");rb.onclick=()=>{if(confirm("이 상황에 쓴 답을 모두 지울까요?")){store(cur.id,null);open(i)}};
+  bar.append(sb,rb);v.append(bar);units();show("view");
+}
+function name(k){return (st&&st.n[k]&&st.n[k].trim())||cur.chars[k][0]}
+function units(){
+  const u=$("units");if(!u)return;u.textContent="";u.append(el("span",null,"쓴 단원:"));
+  let idx=0;const got=new Set();
+  cur.scenes.forEach(sc=>sc[2].forEach(l=>{if(l[1]===null){const a=st.a["b"+(idx++)];if(a&&a.trim())got.add(l[2])}}));
+  unitsOf(cur).forEach(x=>u.append(el("span","tag"+(got.has(x)?" on":""),x+"단원")));
+  u.append(el("span",null,got.size?`→ ${got.size}개 단원 묶음의 표현을 썼어요`:"→ 빈칸을 채우면 초록색이 돼요"));
+}
+function script(){
+  let idx=0,out=`🎬 ${cur.en} (${cur.ko})\n`;
+  out+="Characters: "+Object.keys(cur.chars).map(k=>`${k} ${name(k)}`).join(", ")+"\n";
+  cur.scenes.forEach((sc,si)=>{out+=`\n#${si+1} ${sc[0]}\n`;
+    sc[2].forEach(l=>{const t=l[1]!==null?l[1]:((st.a["b"+(idx++)]||"").trim()||"______");out+=`${name(l[0])}: ${t}\n`})});
+  $("script").textContent=out;$("modal").hidden=false;
+}
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("script").textContent);$("copyBtn").textContent="✅ 복사됨"}catch(e){
+  const r=document.createRange();r.selectNodeContents($("script"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyBtn").textContent="선택됨: 복사하세요"}
+  setTimeout(()=>$("copyBtn").textContent="📋 복사",1800)};
+$("closeBtn").onclick=$("modal").onclick=e=>{if(e.target===$("modal")||e.target===$("closeBtn"))$("modal").hidden=true};
+$("homeBtn").onclick=home;
+$("bankBtn").onclick=()=>{const b=$("bank");b.textContent="";
+  BANK.forEach(g=>{const c=el("div","bk");const h=el("h3");h.append(el("span",null,g.e),el("span",null,g.u+"단원"));c.append(h);
+    g.items.forEach(([f,s])=>{const d=el("div","s");d.append(renderFrame(s));c.append(el("div","f",f),d)});b.append(c)});show("bankView")};
+$("wordBtn").onclick=()=>{const b=$("words");b.textContent="";
+  WORDS.forEach(g=>{const c=el("div","bk");const h=el("h3");h.append(el("span",null,g.e),el("span",null,g.u+"단원"));c.append(h);
+    g.groups.forEach(([gn,ws])=>{c.append(el("div","f",gn));const w=el("div","wl");ws.forEach(([en,ko])=>{const x=el("span","wd");x.append(el("b","en",en),el("span",null,ko));w.append(x)});c.append(w)});b.append(c)});show("wordView")};
+home();
+</script>
+</body></html>
