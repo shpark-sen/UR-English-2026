@@ -66,6 +66,13 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
 .frame{font-size:19px;color:var(--ink)}
 .slot{display:inline-block;margin:0 3px;padding:0 8px;border:2px dashed var(--blue);border-radius:8px;font-family:'Jua',sans-serif;font-weight:400;font-size:15px;color:var(--blue)}
 .wl{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 6px}.wd{display:inline-flex;gap:6px;align-items:baseline;background:var(--soft);border-radius:9px;padding:3px 9px;font-size:15px}.wd b{font-size:16px}
+.sbhead{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 16px;margin-bottom:12px}.sbhead .k{font-size:24px}.sbhead .d{color:var(--sub);font-size:15px}
+.sbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.sbp{background:#fff;color:#2b2340;border:2px solid #bdb3c9;border-radius:14px;overflow:hidden}
+.sbh{display:flex;gap:10px;align-items:baseline;background:#f1ecf7;padding:6px 12px;font-size:17px}.sbh b{font-size:20px}
+.sbart{border-bottom:2px solid #bdb3c9}.sbart svg{display:block;width:100%;height:auto}
+.sbt{width:100%;border-collapse:collapse;font-size:16px}.sbt th{background:#f1ecf7;font-family:'Jua',sans-serif;font-weight:400;font-size:14px;padding:4px}.sbt td,.sbt th{border-top:1px solid #d9d0e4;padding:6px 10px;text-align:left}.sbt td:first-child,.sbt th:first-child{width:72px;border-right:1px solid #d9d0e4;color:#7a6f86}
+@media (max-width:520px){.sbgrid{grid-template-columns:1fr}}
 .fb{margin-top:5px;font-size:16px}.fb.ok{color:var(--ok)}.fb.no{color:var(--accent)}
 .bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 /* bank & modal */
@@ -87,6 +94,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
     <button class="tb" id="homeBtn" hidden>🏠 상황 고르기</button>
     <button class="tb" id="bankBtn">📘 주요 표현 모음</button>
     <button class="tb" id="wordBtn">📗 단원별 단어 모음</button>
+    <button class="tb" id="sbBtn">🖼️ 스토리보드 예시</button>
   </header>
 
   <section id="home">
@@ -95,6 +103,11 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
   </section>
 
   <section id="view" hidden></section>
+
+  <section id="storyView" hidden>
+    <div class="intro">완성된 스토리보드 예시예요. 장면마다 <b>장소</b>를 쓰고, <b>그림</b>을 간단히 그린 뒤, 그 아래에 <b>누가 · 어떤 대사</b>를 하는지 써요. 그림 실력보다 장면이 잘 보이는 게 중요해요! <span style="color:var(--accent)">이 예시는 참고만 하고, 우리 모둠만의 이야기로 만들어요.</span></div>
+    <div id="storyBoard"></div>
+  </section>
 
   <section id="wordView" hidden>
     <div class="intro">상황에 필요한 단원별 주요 낱말이에요. 모르는 낱말은 여기서 찾아보고, 철자를 정확하게 써요. (대문자·소문자도 똑같이!)</div>
@@ -264,7 +277,7 @@ const store=(k,v)=>{try{localStorage.setItem("vsh:"+k,JSON.stringify(v))}catch(e
 const unitsOf=s=>UNITS.filter(u=>s.scenes.some(sc=>sc[2].some(l=>l[1]===null&&l[2]===u)));
 let cur=null,st=null;
 
-function show(which){["home","view","bankView","wordView"].forEach(id=>$(id).hidden=id!==which);$("homeBtn").hidden=which==="home";scrollTo(0,0)}
+function show(which){["home","view","bankView","wordView","storyView"].forEach(id=>$(id).hidden=id!==which);$("homeBtn").hidden=which==="home";scrollTo(0,0)}
 function home(){
   const g=$("grid");g.textContent="";
   SITS.forEach((s,i)=>{const b=el("button","sit");
@@ -339,6 +352,66 @@ $("bankBtn").onclick=()=>{const b=$("bank");b.textContent="";
 $("wordBtn").onclick=()=>{const b=$("words");b.textContent="";
   WORDS.forEach(g=>{const c=el("div","bk");const h=el("h3");h.append(el("span",null,g.e),el("span",null,g.u+"단원"));c.append(h);
     g.groups.forEach(([gn,ws])=>{c.append(el("div","f",gn));const w=el("div","wl");ws.forEach(([en,ko])=>{const x=el("span","wd");x.append(el("b","en",en),el("span",null,ko));w.append(x)});c.append(w)});b.append(c)});show("wordView")};
+/* ---------- storyboard example ---------- */
+const SB={title:"Winter Vacation",ko:"겨울방학 이야기",chars:"Mina (A) · Jun (B) · Emma (C)",
+ scenes:[
+ {place:"교실 (방학 전날)",lines:[["Mina","What will you do this winter?"],["Jun","I will join a ski camp."],["Mina","Sounds great!"]]},
+ {place:"스키 캠프 버스",lines:[["Jun","Can I sit here?"],["Emma","Sure, you can."],["Emma","Where are you from?"],["Jun","I’m from Korea."]]},
+ {place:"캠프 식당",lines:[["Emma","Do you want some soup?"],["Jun","Yes, please."],["Emma","Please try some bread."],["Jun","Wow, it’s delicious!"]]},
+ {place:"교실 (개학 날)",lines:[["Mina","What did you do this winter?"],["Jun","I went skiing."],["Mina","How was it?"],["Jun","It was great!"]]}]};
+function kid(x,y,col,hair,flip,extra=""){ // simple hand-drawn child
+  const s=flip?-1:1;
+  return `<g transform="translate(${x} ${y}) scale(${s} 1)" stroke="#2b2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-16 34 L-20 78 M16 34 L20 78" fill="none"/>
+  <path d="M-20 -4 Q0 -12 20 -4 L24 40 L-24 40Z" fill="${col}"/>
+  <path d="M-20 2 L-34 26 M20 2 L32 22" fill="none"/>
+  <circle cx="0" cy="-26" r="18" fill="#fde3cf"/>
+  ${hair}
+  <circle cx="-6" cy="-27" r="1.8" fill="#2b2340" stroke="none"/><circle cx="7" cy="-27" r="1.8" fill="#2b2340" stroke="none"/>
+  <path d="M-5 -18 Q1 -13 7 -18" fill="none"/>${extra}</g>`}
+const HAIR={mina:`<path d="M-19 -26 Q-18 -48 0 -46 Q18 -48 19 -26 Q14 -38 0 -36 Q-12 -38 -19 -26Z" fill="#5b3a29"/><path d="M-19 -26 L-22 -6 M19 -26 L22 -6" stroke="#5b3a29" stroke-width="5"/>`,
+ jun:`<path d="M-18 -30 Q-10 -48 4 -45 Q18 -44 18 -30 Q10 -38 -2 -36 Q-10 -36 -18 -30Z" fill="#222"/>`,
+ emma:`<path d="M-19 -24 Q-20 -48 0 -46 Q20 -48 19 -24 Q8 -36 -19 -24Z" fill="#e0b440"/><circle cx="20" cy="-34" r="7" fill="#e0b440"/>`};
+function bubble(x,y,w,txt,tail){return `<g><rect x="${x}" y="${y}" width="${w}" height="30" rx="14" fill="#fff" stroke="#2b2340" stroke-width="2"/><path d="M${tail} ${y+30} l6 12 l6 -12" fill="#fff" stroke="#2b2340" stroke-width="2"/><path d="M${tail+1} ${y+29} h10" stroke="#fff" stroke-width="3"/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" font-size="14" font-family="Nunito,sans-serif" font-weight="800" fill="#2b2340">${txt}</text></g>`}
+const SBART=[
+ `<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#fffdf6"/>
+  <rect x="150" y="8" width="210" height="52" rx="4" fill="#2f6b4f" stroke="#2b2340" stroke-width="2.4"/><text x="255" y="30" text-anchor="middle" font-size="15" fill="#fff" font-family="Nunito,sans-serif" font-weight="800">Winter Vacation!</text><text x="255" y="52" text-anchor="middle" font-size="16" fill="#fff">⛄ ❄ ⛷</text>
+  <rect x="250" y="172" width="120" height="14" fill="#c99a62" stroke="#2b2340" stroke-width="2"/><path d="M262 186 v48 M358 186 v48" stroke="#2b2340" stroke-width="2.4"/>
+  ${kid(100,158,"#e8553d",HAIR.mina,false)}${kid(305,158,"#3d7be0",HAIR.jun,true)}
+  ${bubble(24,68,140,"This winter?",86)}${bubble(236,72,150,"Ski camp!",296)}</svg>`,
+ `<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#eaf3ff"/>
+  <path d="M0 130 L70 70 L130 120 L200 60 L280 125 L340 80 L400 120 V240 H0Z" fill="#c9d7f0" stroke="#2b2340" stroke-width="2"/>
+  <path d="M70 70 l-14 12 l14 -2 l12 8z M200 60 l-16 14 l16 -3 l14 9z" fill="#fff"/>
+  <rect x="20" y="168" width="360" height="58" rx="10" fill="#f6c21c" stroke="#2b2340" stroke-width="2.4"/>
+  <rect x="40" y="178" width="60" height="26" rx="4" fill="#cfe6ff" stroke="#2b2340" stroke-width="2"/><rect x="300" y="178" width="60" height="26" rx="4" fill="#cfe6ff" stroke="#2b2340" stroke-width="2"/>
+  ${kid(160,140,"#3d7be0",HAIR.jun,false)}${kid(250,140,"#2f9e6a",HAIR.emma,true)}
+  ${bubble(40,28,140,"Can I sit here?",150)}${bubble(230,38,110,"Sure!",255)}</svg>`,
+ `<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#fff6ea"/>
+  <rect x="160" y="10" width="64" height="50" fill="#cfe6ff" stroke="#2b2340" stroke-width="2.4"/><path d="M192 10 v50 M160 35 h64" stroke="#2b2340" stroke-width="2"/>
+  <rect x="90" y="170" width="220" height="16" fill="#c99a62" stroke="#2b2340" stroke-width="2.4"/><path d="M104 186 v48 M296 186 v48" stroke="#2b2340" stroke-width="2.4"/>
+  <path d="M150 170 q0 -22 26 -22 q26 0 26 22z" fill="#fff" stroke="#2b2340" stroke-width="2"/><path d="M168 140 q-6 -10 0 -18 M180 140 q-6 -10 0 -18" stroke="#9aa" stroke-width="2" fill="none"/>
+  <ellipse cx="240" cy="166" rx="24" ry="8" fill="#d9a35b" stroke="#2b2340" stroke-width="2"/>
+  ${kid(60,150,"#2f9e6a",HAIR.emma,false)}${kid(345,150,"#3d7be0",HAIR.jun,true)}
+  ${bubble(8,64,196,"Do you want some soup?",56)}${bubble(250,64,120,"Yes, please!",330)}</svg>`,
+ `<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#fffdf6"/>
+  <rect x="120" y="8" width="200" height="46" rx="4" fill="#2f6b4f" stroke="#2b2340" stroke-width="2.4"/><text x="220" y="38" text-anchor="middle" font-size="16" fill="#fff" font-family="Nunito,sans-serif" font-weight="800">Welcome back!</text>
+  ${kid(80,158,"#e8553d",HAIR.mina,false)}${kid(318,158,"#3d7be0",HAIR.jun,true)}
+  <g transform="translate(198 150)"><circle r="34" fill="#fff" stroke="#2b2340" stroke-width="2" stroke-dasharray="5 4"/><path d="M-22 14 L22 -10" stroke="#2b2340" stroke-width="3"/><circle cx="-4" cy="-6" r="6" fill="#fde3cf" stroke="#2b2340" stroke-width="2"/><path d="M-4 0 l-6 10 M-4 0 l8 8" stroke="#2b2340" stroke-width="2.4"/></g>
+  <circle cx="245" cy="146" r="4" fill="#fff" stroke="#2b2340" stroke-width="2"/><circle cx="262" cy="136" r="6" fill="#fff" stroke="#2b2340" stroke-width="2"/>
+  ${bubble(14,68,130,"How was it?",70)}${bubble(250,68,140,"It was great!",305)}</svg>`];
+function storyView(){
+  const v=$("storyBoard");v.textContent="";
+  const head=el("div","sbhead");head.append(el("div","k","🎬 "+SB.title),el("div","d",`${SB.ko} · 등장인물: ${SB.chars}`));v.append(head);
+  const g=el("div","sbgrid");
+  SB.scenes.forEach((sc,i)=>{const p=el("div","sbp");const h=el("div","sbh");h.append(el("b",null,`#${i+1}`),el("span",null,"장소: "+sc.place));
+    const art=el("div","sbart");art.innerHTML=SBART[i];
+    const tb=el("table","sbt");const tr0=el("tr");tr0.append(el("th",null,"누가"),el("th",null,"대사"));tb.append(tr0);
+    sc.lines.forEach(([w,t])=>{const tr=el("tr");tr.append(el("td","en",w),el("td","en",t));tb.append(tr)});
+    p.append(h,art,tb);g.append(p)});
+  v.append(g);show("storyView");
+}
+
+$("sbBtn").onclick=storyView;
 home();
 </script>
 </body></html>
