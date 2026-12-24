@@ -372,20 +372,20 @@ function kid(x,y,col,hair,flip,extra=""){ // simple hand-drawn child
 const HAIR={mina:`<path d="M-19 -26 Q-18 -48 0 -46 Q18 -48 19 -26 Q14 -38 0 -36 Q-12 -38 -19 -26Z" fill="#5b3a29"/><path d="M-19 -26 L-22 -6 M19 -26 L22 -6" stroke="#5b3a29" stroke-width="5"/>`,
  jun:`<path d="M-18 -30 Q-10 -48 4 -45 Q18 -44 18 -30 Q10 -38 -2 -36 Q-10 -36 -18 -30Z" fill="#222"/>`,
  emma:`<path d="M-19 -24 Q-20 -48 0 -46 Q20 -48 19 -24 Q8 -36 -19 -24Z" fill="#e0b440"/><circle cx="20" cy="-34" r="7" fill="#e0b440"/>`};
-function bubble(x,y,w,txt,tail){return `<g><rect x="${x}" y="${y}" width="${w}" height="30" rx="14" fill="#fff" stroke="#2b2340" stroke-width="2"/><path d="M${tail} ${y+30} l6 12 l6 -12" fill="#fff" stroke="#2b2340" stroke-width="2"/><path d="M${tail+1} ${y+29} h10" stroke="#fff" stroke-width="3"/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" font-size="14" font-family="Nunito,sans-serif" font-weight="800" fill="#2b2340">${txt}</text></g>`}
+function bubble(x,y,w,txt,tail,fs=14){return `<g><rect x="${x}" y="${y}" width="${w}" height="30" rx="14" fill="#fff" stroke="#2b2340" stroke-width="2"/><path d="M${tail} ${y+30} l6 12 l6 -12" fill="#fff" stroke="#2b2340" stroke-width="2"/><path d="M${tail+1} ${y+29} h10" stroke="#fff" stroke-width="3"/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" font-size="${fs}" font-family="Nunito,sans-serif" font-weight="800" fill="#2b2340">${txt}</text></g>`}
 const SBART=[
  `<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#fffdf6"/>
   <rect x="150" y="8" width="210" height="52" rx="4" fill="#2f6b4f" stroke="#2b2340" stroke-width="2.4"/><text x="255" y="30" text-anchor="middle" font-size="15" fill="#fff" font-family="Nunito,sans-serif" font-weight="800">Winter Vacation!</text><text x="255" y="52" text-anchor="middle" font-size="16" fill="#fff">⛄ ❄ ⛷</text>
   <rect x="250" y="172" width="120" height="14" fill="#c99a62" stroke="#2b2340" stroke-width="2"/><path d="M262 186 v48 M358 186 v48" stroke="#2b2340" stroke-width="2.4"/>
   ${kid(100,158,"#e8553d",HAIR.mina,false)}${kid(305,158,"#3d7be0",HAIR.jun,true)}
-  ${bubble(24,68,140,"This winter?",86)}${bubble(236,72,150,"Ski camp!",296)}</svg>`,
+  ${bubble(8,68,206,"What will you do this winter?",86,12.5)}${bubble(226,68,166,"I will join a ski camp.",296,12.5)}</svg>`,
  `<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#eaf3ff"/>
   <path d="M0 130 L70 70 L130 120 L200 60 L280 125 L340 80 L400 120 V240 H0Z" fill="#c9d7f0" stroke="#2b2340" stroke-width="2"/>
   <path d="M70 70 l-14 12 l14 -2 l12 8z M200 60 l-16 14 l16 -3 l14 9z" fill="#fff"/>
   <rect x="20" y="168" width="360" height="58" rx="10" fill="#f6c21c" stroke="#2b2340" stroke-width="2.4"/>
   <rect x="40" y="178" width="60" height="26" rx="4" fill="#cfe6ff" stroke="#2b2340" stroke-width="2"/><rect x="300" y="178" width="60" height="26" rx="4" fill="#cfe6ff" stroke="#2b2340" stroke-width="2"/>
   ${kid(160,140,"#3d7be0",HAIR.jun,false)}${kid(250,140,"#2f9e6a",HAIR.emma,true)}
-  ${bubble(40,28,140,"Can I sit here?",150)}${bubble(230,38,110,"Sure!",255)}</svg>`,
+  ${bubble(40,28,140,"Can I sit here?",150)}${bubble(222,38,132,"Sure, you can.",255)}</svg>`,
  `<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#fff6ea"/>
   <rect x="160" y="10" width="64" height="50" fill="#cfe6ff" stroke="#2b2340" stroke-width="2.4"/><path d="M192 10 v50 M160 35 h64" stroke="#2b2340" stroke-width="2"/>
   <rect x="90" y="170" width="220" height="16" fill="#c99a62" stroke="#2b2340" stroke-width="2.4"/><path d="M104 186 v48 M296 186 v48" stroke="#2b2340" stroke-width="2.4"/>
