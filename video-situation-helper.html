@@ -134,7 +134,7 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
 </div>
 
 <div id="modal" hidden><div id="mbox">
-  <div style="display:flex;align-items:center;gap:8px"><b style="font-size:22px">📜 우리 대본</b><span class="sp"></span><button class="tb" id="pdfBtn">📄 PDF로 저장</button><button class="tb" id="copyBtn">📋 복사</button><button class="tb" id="closeBtn">닫기</button></div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:22px">📜 우리 대본</b><span class="sp"></span><button class="tb" id="pdfBtn">📄 PDF로 저장</button><button class="tb" id="txtBtn">📝 텍스트로 저장</button><button class="tb" id="copyBtn">📋 복사</button><button class="tb" id="closeBtn">닫기</button></div>
   <div class="note">빈칸으로 남은 곳은 ______ 로 보여요. 활동지 2에 옮겨 적어요.</div>
   <div id="script"></div>
 </div></div>
@@ -408,6 +408,13 @@ function makePdf(c,breaks){
   put(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
   return new Blob(parts,{type:"application/pdf"});
 }
+$("txtBtn").onclick=()=>{
+  const b=$("txtBtn");
+  try{const blob=new Blob(["\uFEFF"+$("script").textContent.replace(/\n/g,"\r\n")],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=("대본_"+cur.en).replace(/[^\w가-힣]+/g,"_")+".txt";document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);b.textContent="✅ 저장했어요";
+  }catch(e){b.textContent="❌ 다시 눌러요"}
+  setTimeout(()=>b.textContent="📝 텍스트로 저장",2200)};
 $("pdfBtn").onclick=async()=>{
   const b=$("pdfBtn");b.disabled=true;b.textContent="⏳ 만드는 중…";
   try{const {c,breaks}=await scriptImage();const blob=makePdf(c,breaks);const url=URL.createObjectURL(blob);
