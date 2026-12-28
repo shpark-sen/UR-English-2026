@@ -88,7 +88,8 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
 .bk .f{font-size:14px;color:var(--sub);margin-top:6px}
 .bk .s{font-size:17px}
 #modal{position:fixed;inset:0;background:rgba(20,14,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
-#mbox{background:var(--card);border-radius:22px;padding:18px 20px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column;gap:10px}
+#mbox{background:var(--card);border-radius:22px;padding:18px 20px;max-width:720px;width:100%;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#imgWrap{margin-top:10px;text-align:center}#imgWrap img{max-width:100%;max-height:45vh;border-radius:12px;border:2px solid var(--line)}
 #script{flex:1;overflow:auto;font-family:'Nunito',sans-serif;font-weight:600;font-size:17px;white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:12px 14px;line-height:1.55}
 .note{font-size:14px;color:var(--sub)}
 </style></head><body>
@@ -134,9 +135,10 @@ button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-si
 </div>
 
 <div id="modal" hidden><div id="mbox">
-  <div style="display:flex;align-items:center;gap:8px"><b style="font-size:22px">📜 우리 대본</b><span class="sp"></span><button class="tb" id="copyBtn">📋 복사</button><button class="tb" id="closeBtn">닫기</button></div>
+  <div style="display:flex;align-items:center;gap:8px"><b style="font-size:22px">📜 우리 대본</b><span class="sp"></span><button class="tb" id="imgBtn">🖼️ 이미지로 저장</button><button class="tb" id="copyBtn">📋 복사</button><button class="tb" id="closeBtn">닫기</button></div>
   <div class="note">빈칸으로 남은 곳은 ______ 로 보여요. 활동지 2에 옮겨 적어요.</div>
   <div id="script"></div>
+  <div id="imgWrap" hidden><div class="note" id="imgNote"></div><img id="imgOut" alt="완성 대본 이미지"></div>
 </div></div>
 
 <script>
@@ -352,8 +354,47 @@ function script(){
   out+="Characters: "+Object.keys(cur.chars).map(k=>`${k} ${name(k)}`).join(", ")+"\n";
   cur.scenes.forEach((sc,si)=>{out+=`\n#${si+1} ${sc[0]}\n`;
     sc[2].forEach(l=>{const t=l[1]!==null?l[1]:((st.a["b"+(idx++)]||"").trim()||"______");out+=`${name(l[0])}: ${t}\n`})});
-  $("script").textContent=out;$("modal").hidden=false;
+  $("script").textContent=out;$("imgWrap").hidden=true;$("modal").hidden=false;
 }
+async function scriptImage(){
+  try{await document.fonts.ready}catch(e){}
+  const W=1080,P=56,c=document.createElement("canvas"),g=c.getContext("2d");
+  const EN="'Nunito','Jua',system-ui,sans-serif",KO="'Jua','Nunito',system-ui,sans-serif";
+  const items=[];let idx=0;
+  cur.scenes.forEach((sc,si)=>{items.push({t:"scene",s:`#${si+1}  ${sc[0]}`});
+    sc[2].forEach(l=>{const t=l[1]!==null?l[1]:((st.a["b"+(idx++)]||"").trim()||"______");items.push({t:"line",who:name(l[0]),s:t})})});
+  const wrap=(txt,font,max)=>{g.font=font;const ws=txt.split(" "),out=[];let ln="";ws.forEach(w=>{const tr=ln?ln+" "+w:w;if(g.measureText(tr).width>max&&ln){out.push(ln);ln=w}else ln=tr});out.push(ln);return out};
+  const LF="700 34px "+EN,NF="900 34px "+EN,LH=48;
+  g.font=NF;const nameW=Math.max(...items.filter(i=>i.t==="line").map(i=>g.measureText(i.who+":").width),60)+18;
+  const lay=items.map(i=>i.t==="scene"?{...i,h:74}:{...i,ls:wrap(i.s,LF,W-2*P-nameW-24),get h(){return this.ls.length*LH+10}});
+  const chars="Characters: "+Object.keys(cur.chars).map(k=>`${k} ${name(k)}`).join(", ");
+  const chL=wrap(chars,"700 28px "+EN,W-2*P);
+  const H=170+chL.length*40+30+lay.reduce((a,i)=>a+i.h,0)+100;
+  c.width=W;c.height=H;
+  g.fillStyle="#fdf6e9";g.fillRect(0,0,W,H);
+  g.fillStyle="#e8553d";g.fillRect(0,0,W,140);
+  g.fillStyle="#fff";g.font="900 52px "+EN;g.fillText("🎬 "+cur.en,P,78);
+  g.font="32px "+KO;g.fillText(cur.ko+"  ·  우리 모둠 대본",P,120);
+  let y=200;g.fillStyle="#7a6f86";g.font="700 28px "+EN;chL.forEach(l=>{g.fillText(l,P,y);y+=40});y+=20;
+  lay.forEach(i=>{
+    if(i.t==="scene"){y+=14;g.fillStyle="#3d7be0";const tw=(g.font="900 32px "+KO,g.measureText(i.s).width)+36;
+      g.beginPath();g.roundRect?g.roundRect(P,y-4,tw,50,25):g.rect(P,y-4,tw,50);g.fill();g.fillStyle="#fff";g.fillText(i.s,P+18,y+32);y+=60;return}
+    g.fillStyle="#e8553d";g.font=NF;g.fillText(i.who+":",P+12,y+34);
+    g.fillStyle="#2b2340";g.font=LF;i.ls.forEach((l,k)=>{if(l.includes("______"))g.fillStyle="#b0a7bd";g.fillText(l,P+12+nameW,y+34+k*LH);g.fillStyle="#2b2340"});
+    y+=i.h});
+  g.fillStyle="#b0a7bd";g.font="24px "+KO;g.fillText("Ready, Action! · Video Situation Helper",P,H-28);
+  return c;
+}
+$("imgBtn").onclick=async()=>{
+  const b=$("imgBtn");b.disabled=true;b.textContent="⏳ 만드는 중…";
+  try{const c=await scriptImage();const url=c.toDataURL("image/png");
+    $("imgOut").src=url;$("imgWrap").hidden=false;
+    $("imgNote").textContent="저장이 안 되면 아래 그림을 길게 눌러(또는 오른쪽 클릭) 이미지를 저장해요.";
+    const a=document.createElement("a");a.href=url;a.download=("대본_"+cur.en).replace(/[^\w가-힣]+/g,"_")+".png";document.body.append(a);a.click();a.remove();
+    b.textContent="✅ 저장했어요";
+    setTimeout(()=>$("imgWrap").scrollIntoView({behavior:"smooth",block:"nearest"}),50);
+  }catch(e){b.textContent="❌ 다시 눌러요"}
+  setTimeout(()=>{b.textContent="🖼️ 이미지로 저장";b.disabled=false},2200)};
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText($("script").textContent);$("copyBtn").textContent="✅ 복사됨"}catch(e){
   const r=document.createRange();r.selectNodeContents($("script"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyBtn").textContent="선택됨: 복사하세요"}
   setTimeout(()=>$("copyBtn").textContent="📋 복사",1800)};
